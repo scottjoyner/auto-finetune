@@ -16,6 +16,8 @@ def finite_number(value):
 
 def propose(report):
     reasons = []
+    if not isinstance(report, dict):
+        return {'schema': SCHEMA, 'status': 'blocked', 'reasons': ['invalid_report'], 'proposal': None, 'weight_promotion_permitted': False}
     trials = report.get('optimizer_comparison')
     if not isinstance(trials, list) or not trials:
         return {'schema': SCHEMA, 'status': 'blocked', 'reasons': ['missing_trials'], 'proposal': None, 'weight_promotion_permitted': False}
@@ -25,6 +27,8 @@ def propose(report):
         reasons.append('no_verified_real_trace_evaluation')
     if not isinstance(report.get('heldout_examples'), int) or report['heldout_examples'] < MIN_HOLDOUT:
         reasons.append('insufficient_holdout_examples')
+    if not all(isinstance(t, dict) and t.get('real_private_traces_used') is True for t in trials):
+        reasons.append('per_trial_trace_provenance_missing')
     candidates = []
     for t in trials:
         if not isinstance(t, dict):
@@ -42,12 +46,18 @@ def propose(report):
             reasons.append('insufficient_training_steps')
         if after > before * 1.01:
             reasons.append('holdout_regression')
-        candidates.append((after, name, t))
+        lr = t.get('learning_rate')
+        if not finite_number(lr) or not LIMITS[name][0] <= lr <= LIMITS[name][1]:
+            reasons.append('missing_or_unsafe_learning_rate')
+        digest = t.get('adapter_sha256')
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest):
+            reasons.append('missing_or_invalid_adapter_digest')
+        candidates.append((after / before, after, name, t))
     if not candidates:
         reasons.append('no_valid_trials')
     if reasons:
         return {'schema': SCHEMA, 'status': 'blocked', 'reasons': sorted(set(reasons)), 'proposal': None, 'weight_promotion_permitted': False}
-    _, name, trial = min(candidates)
+    _, _, name, trial = min(candidates, key=lambda item: (item[0], item[1], item[2]))
     lr = trial.get('learning_rate')
     if not finite_number(lr) or not LIMITS[name][0] <= lr <= LIMITS[name][1]:
         return {'schema': SCHEMA, 'status': 'blocked', 'reasons': ['missing_or_unsafe_learning_rate'], 'proposal': None, 'weight_promotion_permitted': False}

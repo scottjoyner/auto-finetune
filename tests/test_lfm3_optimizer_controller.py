@@ -4,8 +4,8 @@ from src.lfm3_optimizer_controller import propose
 
 def report():
     return {'synthetic_only': False, 'real_private_traces_used': True, 'heldout_examples': 64, 'optimizer_comparison': [
-        {'optimizer': 'adamw', 'holdout_loss_before': 1., 'holdout_loss_after': .8, 'holdout_disjoint': True, 'model_backbone_weights_modified': False, 'steps': 40, 'learning_rate': 0.0001},
-        {'optimizer': 'muon', 'holdout_loss_before': 1., 'holdout_loss_after': .85, 'holdout_disjoint': True, 'model_backbone_weights_modified': False, 'steps': 40, 'learning_rate': 0.001}]}
+        {'optimizer': 'adamw', 'holdout_loss_before': 1., 'holdout_loss_after': .8, 'holdout_disjoint': True, 'model_backbone_weights_modified': False, 'steps': 40, 'learning_rate': 0.0001, 'real_private_traces_used': True, 'adapter_sha256': 'a'*64},
+        {'optimizer': 'muon', 'holdout_loss_before': 1., 'holdout_loss_after': .85, 'holdout_disjoint': True, 'model_backbone_weights_modified': False, 'steps': 40, 'learning_rate': 0.001, 'real_private_traces_used': True, 'adapter_sha256': 'b'*64}]}
 
 
 def test_safe_trial_only_proposes():
@@ -38,3 +38,28 @@ def test_no_backbone_changes():
 def test_missing_lr_blocks():
     r = report(); del r['optimizer_comparison'][0]['learning_rate']
     assert propose(r)['status'] == 'blocked'
+
+
+def test_missing_provenance_blocks():
+    r = report(); r['optimizer_comparison'][1]['real_private_traces_used'] = False
+    assert 'per_trial_trace_provenance_missing' in propose(r)['reasons']
+
+
+def test_invalid_digest_blocks():
+    r = report(); r['optimizer_comparison'][1]['adapter_sha256'] = 'nope'
+    assert 'missing_or_invalid_adapter_digest' in propose(r)['reasons']
+
+
+def test_relative_improvement_wins():
+    r = report(); r['optimizer_comparison'][0]['holdout_loss_before'] = .001
+    r['optimizer_comparison'][0]['holdout_loss_after'] = .0009
+    assert propose(r)['proposal']['optimizer'] == 'muon'
+
+
+def test_invalid_report_blocks():
+    assert propose([])['status'] == 'blocked'
+
+
+def test_invalid_losing_candidate_lr_blocks():
+    r = report(); r['optimizer_comparison'][1]['learning_rate'] = float('inf')
+    assert 'missing_or_unsafe_learning_rate' in propose(r)['reasons']
