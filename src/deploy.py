@@ -102,6 +102,7 @@ def _get_model_size(path: str) -> int:
 
 def _health_check(model_path: str, timeout: int = 30) -> bool:
     """Quick health check: load tokenizer and verify model files exist."""
+    _lfm3 = False
     try:
         # Resolve LFM3 model names to their local checkout when needed.
         try:
@@ -121,11 +122,12 @@ def _health_check(model_path: str, timeout: int = 30) -> bool:
         from transformers import AutoTokenizer
         try:
             from src.lfm3_support import is_lfm3_model, patch_transformers_for_lfm3
-            if is_lfm3_model(model_path):
+            _lfm3 = is_lfm3_model(model_path)
+            if _lfm3:
                 patch_transformers_for_lfm3()
         except ImportError:
-            pass
-        tok = AutoTokenizer.from_pretrained(model_path, trust_remote_code=True)
+            _lfm3 = False
+        tok = AutoTokenizer.from_pretrained(model_path, trust_remote_code=_lfm3)
         test = tok("Hello world", return_tensors="pt")
         if not test.get("input_ids") is not None:
             return False

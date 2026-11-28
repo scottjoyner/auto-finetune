@@ -102,11 +102,11 @@ def merge_adapter(
     base = AutoModelForCausalLM.from_pretrained(
         base_model, torch_dtype=dtype, attn_implementation="sdpa",
         device_map="auto" if _lfm3 else None,
-        trust_remote_code=True,
+        trust_remote_code=_lfm3 or True,
     )
     model = PeftModel.from_pretrained(base, adapter_path)
     model = model.merge_and_unload()
-    tok = AutoTokenizer.from_pretrained(base_model, trust_remote_code=True)
+    tok = AutoTokenizer.from_pretrained(base_model, trust_remote_code=_lfm3 or True)
 
     model.save_pretrained(out_dir)
     tok.save_pretrained(out_dir)
