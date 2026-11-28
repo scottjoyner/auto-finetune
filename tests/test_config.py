@@ -1,6 +1,7 @@
 """Tests for src.config."""
 from __future__ import annotations
 
+import importlib.util
 import os
 from pathlib import Path
 
@@ -73,12 +74,22 @@ def test_ensure_dirs(tmp_path):
 
 def test_project_root_is_parent_of_src():
     root = project_root()
-    assert os.path.isdir(os.path.join(root, "src"))
-    # The checkout directory can be named anything (e.g. a worktree name), so
-    # derive the expected root from this test file's location instead of
-    # hardcoding the canonical "auto-finetune" name.
-    expected_root = Path(__file__).resolve().parents[1]
-    assert Path(root).resolve() == expected_root
+    src_dir = os.path.join(root, "src")
+    assert os.path.isdir(src_dir)
+    assert os.path.isfile(os.path.join(src_dir, "__init__.py"))
+    # A checkout may be a git worktree with an arbitrary directory name, so the
+    # basename is not part of the contract. What matters is that `src` is
+    # importable from this root and that `src.config` resolves to the file
+    # under it. A wrong root (another checkout, or one level too high/low)
+    # still fails here even though its basename is arbitrary too.
+    spec = importlib.util.find_spec("src.config")
+    assert spec is not None and spec.origin
+    assert os.path.realpath(spec.origin) == os.path.realpath(
+        os.path.join(src_dir, "config.py")
+    )
+    # Also derive the expected root from this test file's location, so a wrong
+    # root fails regardless of the checkout directory's name.
+    assert Path(root).resolve() == Path(__file__).resolve().parents[1]
 
 
 from src.config import Config
