@@ -16,6 +16,8 @@ import os
 import socket
 
 from src import training_admission as admission
+from src.preflight_diagnostics import denial as _denial
+from src.preflight_diagnostics import memory_text as _memory_text
 from src.training_admission import MIN_KIB
 
 # Conservative floor for folding a bf16 base model into a standalone checkpoint.
@@ -36,20 +38,26 @@ def preflight_merge() -> None:
     and adds the resident-LLM check: merging loads the full base model, so an
     LLM already resident for inference would put the base load at risk. Never
     imports torch; non-xwing hosts keep the memory guard and skip the
-    xwing-only inventory. Fails closed on unreadable telemetry.
+    xwing-only inventory. Fails closed on unreadable telemetry. Every denial
+    names the required floor, the available memory and the remediation, without
+    reporting host-identifying telemetry.
     """
     try:
         available = admission.read_mem_available_kib()
     except (OSError, ValueError, TypeError) as exc:
         raise MergePreflightError(
-            f"[merge] refused: cannot read MemAvailable from /proc/meminfo ({exc})"
+            _denial(
+                "merging", MIN_MERGE_AVAILABLE_KIB, None,
+                "[merge] refused: cannot read MemAvailable from /proc/meminfo",
+            )
         ) from exc
     if not isinstance(available, int) or available < MIN_MERGE_AVAILABLE_KIB:
-        shown = f"{available // 1024} MiB" if isinstance(available, int) else "unreadable"
         raise MergePreflightError(
-            f"[merge] refused: MemAvailable {shown} is below the safe minimum "
-            f"{MIN_MERGE_AVAILABLE_KIB // 1024} MiB needed to load the base "
-            "model in bf16 (free RAM or unload other jobs before merging)"
+            _denial(
+                "merging", MIN_MERGE_AVAILABLE_KIB, available,
+                f"[merge] refused: MemAvailable {_memory_text(available)} is "
+                "below the safe minimum needed to load the base model in bf16",
+            )
         )
 
     if socket.gethostname().lower().split(".")[0] != "xwing":
@@ -59,19 +67,28 @@ def preflight_merge() -> None:
         models = admission.read_model_inventory()
     except (OSError, ValueError, TypeError, KeyError) as exc:
         raise MergePreflightError(
-            f"[merge] refused: resident-model inventory unavailable ({exc}); "
-            "cannot verify memory headroom on xwing"
+            _denial(
+                "merging", MIN_MERGE_AVAILABLE_KIB, available,
+                "[merge] refused: resident-model inventory unavailable; "
+                "cannot verify memory headroom on xwing",
+            )
         ) from exc
     problem = admission.inventory_error(models)
     if problem:
         raise MergePreflightError(
-            f"[merge] refused: {problem}; cannot verify resident inference "
-            "before loading the base model"
+            _denial(
+                "merging", MIN_MERGE_AVAILABLE_KIB, available,
+                f"[merge] refused: {problem}; cannot verify resident inference "
+                "before loading the base model",
+            )
         )
     if admission.resident_llm(models):
         raise MergePreflightError(
-            "[merge] refused: a resident LLM is loaded for inference; unload "
-            "it before merging or the base model load may OOM"
+            _denial(
+                "merging", MIN_MERGE_AVAILABLE_KIB, available,
+                "[merge] refused: a resident LLM is loaded for inference "
+                "(loading the base model may OOM)",
+            )
         )
 
 

@@ -228,6 +228,55 @@ def test_merge_non_lfm3_default_is_cpu(monkeypatch, tmp_path, host):
     assert captured["model_loads"][-1]["device_map"] is None
 
 
+def test_low_memory_diagnostics_state_floor_available_and_remediation(host):
+    host(2 * GIB)
+    with pytest.raises(M.MergePreflightError) as caught:
+        M.preflight_merge()
+    message = str(caught.value)
+    assert "below the safe minimum" in message
+    assert "required floor 16 GiB (16384 MiB)" in message
+    assert "available 2 GiB (2048 MiB)" in message
+    assert "free memory" in message
+    assert "stop (unload) the resident LLM" in message
+    assert "use xwing placement" in message
+    assert "before merging" in message
+
+
+def test_resident_llm_diagnostics_state_memory_and_remediation(host, monkeypatch):
+    monkeypatch.setattr(A, "build_opener", lambda *a, **k: _FakeOpener([
+        {"type": "embedding", "loaded_instances": [{"id": "embed"}]},
+        {"type": "llm", "loaded_instances": [{"id": "ornith"}]},
+    ]))
+    host(24 * GIB)
+    with pytest.raises(M.MergePreflightError) as caught:
+        M.preflight_merge()
+    message = str(caught.value)
+    assert "resident LLM" in message
+    assert "required floor 16 GiB (16384 MiB)" in message
+    assert "available 24 GiB (24576 MiB)" in message
+    assert "free memory" in message
+    assert "stop (unload) the resident LLM" in message
+    assert "use xwing placement" in message
+    assert "ornith" not in message  # inventory identities stay out of the denial
+
+
+def test_inventory_failure_diagnostics_hide_host_details(host, monkeypatch):
+    def unavailable(*a, **k):
+        raise OSError("inventory endpoint down at http://127.0.0.1:1234/api/v1/models")
+
+    monkeypatch.setattr(A, "build_opener", unavailable)
+    host(20 * GIB)
+    with pytest.raises(M.MergePreflightError) as caught:
+        M.preflight_merge()
+    message = str(caught.value)
+    assert "inventory unavailable" in message
+    assert "required floor 16 GiB (16384 MiB)" in message
+    assert "available 20 GiB (20480 MiB)" in message
+    assert "use xwing placement" in message
+    assert "http://" not in message and "127.0.0.1" not in message
+    assert "api/v1/models" not in message
+
+
 def test_cli_merge_refuses_with_nonzero_code_before_load(host, forbid_model_load,
                                                           monkeypatch, tmp_path, capsys):
     from src import cli

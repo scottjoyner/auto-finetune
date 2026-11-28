@@ -228,6 +228,73 @@ def test_cli_refuses_with_78_before_output(telemetry, monkeypatch, tmp_path, cap
     assert not (out_base / "toolcall-v5-3b-x-merged-4bit").exists()
 
 
+@pytest.mark.parametrize("method", ["gptq", "awq"])
+def test_low_memory_diagnostics_state_floor_available_and_remediation(
+        telemetry, forbid_model_load, tmp_path, method):
+    set_available, _ = telemetry
+    set_available(2 * GIB)
+    fn = Q.quantize_gptq if method == "gptq" else Q.quantize_awq
+    with pytest.raises(Q.QuantizePreflightError) as caught:
+        fn(_merged(tmp_path), str(tmp_path / "out"))
+    message = str(caught.value)
+    assert "below the safe minimum" in message
+    assert "required floor 16 GiB (16384 MiB)" in message
+    assert "available 2 GiB (2048 MiB)" in message
+    assert "free memory" in message
+    assert "stop (unload) the resident LLM" in message
+    assert "use xwing placement" in message
+    assert "before quantizing" in message
+
+
+@pytest.mark.parametrize("method", ["gptq", "awq"])
+def test_resident_llm_diagnostics_state_memory_and_remediation(
+        telemetry, forbid_model_load, tmp_path, method):
+    _, set_inventory = telemetry
+    set_inventory(RESIDENT_LLM)
+    fn = Q.quantize_gptq if method == "gptq" else Q.quantize_awq
+    with pytest.raises(Q.QuantizePreflightError) as caught:
+        fn(_merged(tmp_path), str(tmp_path / "out"))
+    message = str(caught.value)
+    assert "resident LLM" in message
+    assert "required floor 16 GiB (16384 MiB)" in message
+    assert "available 144 GiB (147456 MiB)" in message  # MIN + 128 GiB fixture default
+    assert "free memory" in message
+    assert "stop (unload) the resident LLM" in message
+    assert "use xwing placement" in message
+    assert "ornith" not in message  # inventory identities stay out of the denial
+
+
+def test_inventory_failure_diagnostics_hide_host_details(telemetry, monkeypatch):
+    def unavailable(*a, **k):
+        raise OSError("inventory endpoint down at http://127.0.0.1:1234/api/v1/models")
+
+    monkeypatch.setattr(A, "build_opener", unavailable)
+    with pytest.raises(Q.QuantizePreflightError) as caught:
+        Q.preflight_quantize()
+    message = str(caught.value)
+    assert "inventory unavailable" in message
+    assert "required floor 16 GiB (16384 MiB)" in message
+    assert "available 144 GiB (147456 MiB)" in message
+    assert "use xwing placement" in message
+    assert "http://" not in message and "127.0.0.1" not in message
+    assert "api/v1/models" not in message
+
+
+def test_cli_diagnostics_include_floor_available_and_remediation(
+        telemetry, monkeypatch, tmp_path, capsys):
+    set_available, _ = telemetry
+    set_available(2 * GIB)
+    out_base = tmp_path / "checkpoints"
+    (out_base / "toolcall-v5-3b-x-merged").mkdir(parents=True)
+    cfg = make_cfg(train={"output_dir": str(out_base)})
+    assert Q.main(cfg, ["cli", "quantize", "--label=x"]) == 78
+    printed = capsys.readouterr().out
+    assert "required floor 16 GiB (16384 MiB)" in printed
+    assert "available 2 GiB (2048 MiB)" in printed
+    assert "free memory" in printed
+    assert "use xwing placement" in printed
+
+
 # --- LFM3 chat-template propagation ----------------------------------------
 
 def _recording_loader(calls):

@@ -18,7 +18,12 @@ runs a fail-closed preflight before any model import or filesystem side effect:
 Denials raise `src.merge.MergePreflightError`; the CLI prints `[error] <reason>`
 and exits 78 before any adapter merge work starts. (Training admission HOLD also
 uses exit 78; the CLI message prefix keeps the two distinguishable in operator
-logs.)
+logs.) Every denial (memory shortfall, resident LLM, or unusable telemetry)
+states the required 16 GiB floor, the observed MemAvailable, and the next steps:
+free memory, stop (unload) the resident LLM, or use xwing placement. The shared
+formatter in `src/preflight_diagnostics.py` is used by both merge and quantize
+so the wording cannot drift; it reports memory figures only, never hostnames,
+model IDs, endpoint URLs or raw exception text.
 
 ## Merge device placement
 

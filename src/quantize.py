@@ -19,6 +19,8 @@ from dataclasses import dataclass
 from src import flags
 from src import training_admission as admission
 from src.config import Config
+from src.preflight_diagnostics import denial as _denial
+from src.preflight_diagnostics import memory_text as _memory_text
 from src.training_admission import MIN_KIB
 
 # Quantization loads the full base model (plus GPTQ/AWQ buffers), so it needs
@@ -37,20 +39,26 @@ def preflight_quantize() -> None:
     Mirrors ``src.merge.preflight_merge``: a fail-closed MemAvailable gate on
     every host, plus the xwing-only resident-LLM inventory check. Never imports
     torch and never writes to the filesystem. An idle embedding instance is
-    harmless; a resident LLM is not, because the base load may OOM.
+    harmless; a resident LLM is not, because the base load may OOM. Every
+    denial names the required floor, the available memory and the remediation,
+    without reporting host-identifying telemetry.
     """
     try:
         available = admission.read_mem_available_kib()
     except (OSError, ValueError, TypeError) as exc:
         raise QuantizePreflightError(
-            f"[quantize] refused: cannot read MemAvailable from /proc/meminfo ({exc})"
+            _denial(
+                "quantizing", MIN_QUANTIZE_AVAILABLE_KIB, None,
+                "[quantize] refused: cannot read MemAvailable from /proc/meminfo",
+            )
         ) from exc
     if not isinstance(available, int) or available < MIN_QUANTIZE_AVAILABLE_KIB:
-        shown = f"{available // 1024} MiB" if isinstance(available, int) else "unreadable"
         raise QuantizePreflightError(
-            f"[quantize] refused: MemAvailable {shown} is below the safe minimum "
-            f"{MIN_QUANTIZE_AVAILABLE_KIB // 1024} MiB needed to load the model "
-            "for quantization (free RAM or unload other jobs first)"
+            _denial(
+                "quantizing", MIN_QUANTIZE_AVAILABLE_KIB, available,
+                f"[quantize] refused: MemAvailable {_memory_text(available)} is "
+                "below the safe minimum needed to load the model for quantization",
+            )
         )
 
     if socket.gethostname().lower().split(".")[0] != "xwing":
@@ -60,19 +68,28 @@ def preflight_quantize() -> None:
         models = admission.read_model_inventory()
     except (OSError, ValueError, TypeError, KeyError) as exc:
         raise QuantizePreflightError(
-            f"[quantize] refused: resident-model inventory unavailable ({exc}); "
-            "cannot verify memory headroom on xwing"
+            _denial(
+                "quantizing", MIN_QUANTIZE_AVAILABLE_KIB, available,
+                "[quantize] refused: resident-model inventory unavailable; "
+                "cannot verify memory headroom on xwing",
+            )
         ) from exc
     problem = admission.inventory_error(models)
     if problem:
         raise QuantizePreflightError(
-            f"[quantize] refused: {problem}; cannot verify resident inference "
-            "before loading the model"
+            _denial(
+                "quantizing", MIN_QUANTIZE_AVAILABLE_KIB, available,
+                f"[quantize] refused: {problem}; cannot verify resident inference "
+                "before loading the model",
+            )
         )
     if admission.resident_llm(models):
         raise QuantizePreflightError(
-            "[quantize] refused: a resident LLM is loaded for inference; unload "
-            "it before quantizing or the model load may OOM"
+            _denial(
+                "quantizing", MIN_QUANTIZE_AVAILABLE_KIB, available,
+                "[quantize] refused: a resident LLM is loaded for inference "
+                "(loading the model may OOM)",
+            )
         )
 
 
