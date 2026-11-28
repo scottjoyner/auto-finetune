@@ -96,7 +96,7 @@ def forbid_model_load(monkeypatch):
 
 
 def test_memory_floor_boundary_is_admitted(telemetry):
-    """Exactly 6 GiB available passes on xwing with idle inference inventory."""
+    """Exactly the configured floor (16 GiB) passes on xwing with idle inference inventory."""
     set_available, _ = telemetry
     set_available(M.MIN_MERGE_AVAILABLE_KIB)
     assert M.preflight_merge() is None
