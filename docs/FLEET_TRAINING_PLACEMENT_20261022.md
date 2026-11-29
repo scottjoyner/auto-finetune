@@ -35,6 +35,11 @@ reported R9700 online; October 16 and later boot records show only iGPU.
 TBGAA is a disconnected USB4 peripheral; its relationship to GPU unproven.
 Do not blindly authorize an enclosure or rescan PCIe.
 
+NO_GO output now includes an additive `diagnostic` field: for a vanished host
+or missing R9700 it states the required evidence/device, what was available
+and the remediation (restore the host/OCuLink GPU and re-qualify). The status,
+reason codes, `may_launch_training: false` and exit 78 are unchanged.
+
 Other fleet nodes were checked for free memory and resident model servers;
 none was admitted. Script supports only x1-370 R9700, not blanket permission.
 

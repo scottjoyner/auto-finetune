@@ -7,6 +7,48 @@ import subprocess
 from typing import Any
 
 TARGET = "x1-370"
+
+# Wording only: the NO_GO decision and its exit code are unchanged. Each tuple
+# is (required, available, remediation); no hostname, URL or exception text is
+# added beyond the already-reported reason codes.
+NO_GO_DIAGNOSTICS = {
+    "remote_evidence_unavailable": (
+        "reachable x1-370 with verifiable read-only evidence",
+        "unavailable (SSH probe failed or returned no JSON)",
+        "restore the host and BatchMode SSH access, then re-run the read-only probe",
+    ),
+    "host_identity_mismatch": (
+        "host identity x1-370",
+        "a different or unverifiable host",
+        "run the probe on the qualified host, or retarget the intended host",
+    ),
+    "r9700_physical_gpu_missing": (
+        "original R9700 gfx1201 visible to ROCm with at least two AMD PCI displays",
+        "GPU/NPU absent or unreadable",
+        "restore the OCuLink R9700 and re-qualify it; a USB4 device is not a substitute",
+    ),
+    "r9700_oculink_path_unverified": (
+        "R9700 behind root port 0000:00:03.1 with both AMD OCuLink switches",
+        "topology absent or unverifiable",
+        "restore the qualified wiring; a new topology needs separate physical qualification",
+    ),
+    "gpu_observer_not_healthy": (
+        "append-only observer with verified ledger and healthy observation",
+        "observer absent or unhealthy",
+        "reconcile the GPU lease ledger and observer, then re-run the probe",
+    ),
+    "gpu_observer_stale": (
+        "observer observation no older than 45 minutes",
+        "observer stale or unreadable",
+        "refresh the observer and re-run the read-only probe",
+    ),
+}
+GENERIC_DIAGNOSTIC = (
+    "all read-only x1 placement predicates satisfied",
+    "blocked by the reported predicate",
+    "inspect the reason, remediate the predicate and re-run the read-only probe",
+)
+
 PROBE = r"""
 import json
 from pathlib import Path
@@ -156,6 +198,20 @@ def decide(data: dict[str, Any] | None) -> tuple[str, list[str]]:
         reasons.append("local_data_space_unknown")
     return ("NO_GO", reasons) if reasons else ("PREFLIGHT_PASS", [])
 
+def diagnostic(status: str, reasons: list[str]) -> str:
+    """Render NO_GO reasons as required-vs-available plus remediation.
+
+    Purely additive: `decide()` and `main()` still deny with the same status and
+    exit 78, and PASS still grants no launch authority.
+    """
+    if status != "NO_GO" or not reasons:
+        return ""
+    parts = []
+    for reason in reasons:
+        required, available, remediation = NO_GO_DIAGNOSTICS.get(reason, GENERIC_DIAGNOSTIC)
+        parts.append(f"{reason}: required {required}, available {available}; {remediation}")
+    return " | ".join(parts)
+
 def collect(target: str) -> dict[str, Any] | None:
     try:
         proc = subprocess.run(
@@ -176,7 +232,9 @@ def main() -> int:
     evidence = collect(args.target)
     result, reasons = decide(evidence)
     print(json.dumps({"target": args.target, "status": result, "may_launch_training": False,
-                      "read_only": True, "reasons": reasons, "evidence": evidence}, sort_keys=True))
+                      "read_only": True, "reasons": reasons,
+                      "diagnostic": diagnostic(result, reasons),
+                      "evidence": evidence}, sort_keys=True))
     # PREFLIGHT_PASS is NOT dispatch authority, and never returns success for automation.
     return 78 if result == "NO_GO" else 0
 

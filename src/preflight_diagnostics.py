@@ -1,9 +1,10 @@
-"""Shared wording for fail-closed merge/quantize preflight refusals.
+"""Shared wording for fail-closed admission/preflight refusals.
 
-Both preflights refuse before importing or loading a model. The denial text
-reports only memory figures plus concrete next steps: no hostname, PIDs, model
-identifiers, inventory payloads, URLs or raw exception messages. Keeping the
-wording here stops merge and quantize diagnostics from drifting apart.
+Training admission, merge and quantize refuse before importing or loading a
+model. Denial text reports only required-vs-available figures plus concrete next
+steps: no hostname, PIDs, model identifiers, inventory payloads, URLs or raw
+exception messages. Keeping the wording here stops those diagnostics from
+drifting apart.
 """
 from __future__ import annotations
 
@@ -11,6 +12,10 @@ KIB_PER_MIB = 1024
 KIB_PER_GIB = 1024 * KIB_PER_MIB
 
 REMEDIATION = "free memory, stop (unload) the resident LLM, or use xwing placement"
+HOST_REMEDIATION = (
+    "restore the host or accelerator (GPU/NPU) and its telemetry, "
+    "or use xwing placement"
+)
 
 
 def memory_text(kib: int | None) -> str:
@@ -27,3 +32,17 @@ def denial(action: str, floor_kib: int, available_kib: int | None, reason: str) 
         f"available {memory_text(available_kib)}; "
         f"{REMEDIATION} before {action}"
     )
+
+
+def telemetry_denial(
+    action: str,
+    required: str,
+    available: str = "unreadable",
+    remediation: str = HOST_REMEDIATION,
+) -> str:
+    """Compose a refusal when host/device telemetry cannot be trusted.
+
+    This is a wording helper only: callers keep their existing allow/deny rules.
+    It never embeds a hostname, endpoint or exception text.
+    """
+    return f"required {required}, available {available}; {remediation} before {action}"

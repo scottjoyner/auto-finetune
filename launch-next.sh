@@ -140,20 +140,34 @@ if [ "${1:-}" = "--loop" ]; then LOOP=1; fi
 # GPU pre-flight check: confirm the ROCm device is visible and a tiny matmul
 # works. This catches the "amdgpu not modprobed / /dev/kfd missing" cold-boot
 # case. It is intentionally lightweight — the real health signal is the actual
-# training run (which we verify separately). Non-fatal: if it fails we warn but
-# still proceed, since the heavy probe had a bash quirk that caused false
-# negatives.
+# training run (which we verify separately). Non-fatal by policy: the probe had
+# a bash quirk that caused false negatives, so a failure must never become a
+# new gate. It must, however, never be silent: the diagnostic states what is
+# required, what was observed and how to remediate.
 gpu_ok() {
-  "$V/python" - <<'PY' 2>/dev/null
-import torch, sys
-if not torch.cuda.is_available():
+  GPU_PROBE_DETAIL=$("$V/python" - <<'PY' 2>&1
+import sys
+try:
+    import torch
+except Exception as exc:
+    print(f"torch import failed ({type(exc).__name__})", file=sys.stderr)
+    sys.exit(1)
+try:
+    visible = torch.cuda.is_available()
+except Exception as exc:
+    print(f"device probe failed ({type(exc).__name__})", file=sys.stderr)
+    sys.exit(1)
+if not visible:
+    print("no CUDA/ROCm accelerator visible to torch", file=sys.stderr)
     sys.exit(1)
 try:
     x = torch.randn(256, 256, device="cuda", dtype=torch.bfloat16)
     (x @ x).cpu()
-except Exception:
+except Exception as exc:
+    print(f"accelerator matmul failed ({type(exc).__name__})", file=sys.stderr)
     sys.exit(1)
 PY
+  )
   return $?
 }
 
@@ -193,14 +207,16 @@ while true; do
     exit 78
   fi
 
-  # GPU liveness probe (warning-only): runs a real tiny training step to
-  # confirm the ROCm runtime isn't wedged. If it fails we log a warning but
-  # DO NOT abort — the probe's bash env handling is fragile and the device is
-  # verified healthy out-of-band; manual `reboot` remains the real remedy.
+  # GPU liveness probe (diagnostic-only, NOT a gate): runs a tiny matmul to
+  # confirm the ROCm runtime isn't wedged. A missing/wedged GPU or NPU now
+  # produces an explicit required/available/remediation diagnostic instead of
+  # a swallowed stderr traceback. Gate semantics are unchanged: we warn and
+  # continue, because the probe's bash env handling is fragile and false
+  # negatives must not stop a legitimately admitted queue.
   if ! gpu_ok; then
-    echo "[launch-next] WARNING: GPU liveness probe failed — device may be wedged. Continuing anyway (verify with rocm-smi)."
+    echo "[launch-next] WARNING: GPU/NPU probe FAILED: required a visible accelerator with a working bf16 matmul; available: ${GPU_PROBE_DETAIL:-unreadable}; remediation: check 'rocm-smi', restore the GPU/NPU device or use xwing placement. Continuing (diagnostic-only probe; admission gate unchanged)."
   else
-    echo "[launch-next] GPU liveness probe OK."
+    echo "[launch-next] GPU/NPU liveness probe OK."
   fi
 
   LOG="$LOGD/train-$out.log"

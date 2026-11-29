@@ -13,11 +13,11 @@ module merges ONE chosen adapter into base.
 from __future__ import annotations
 
 import os
-import socket
 
 from src import training_admission as admission
 from src.preflight_diagnostics import denial as _denial
 from src.preflight_diagnostics import memory_text as _memory_text
+from src.preflight_diagnostics import telemetry_denial as _telemetry_denial
 from src.training_admission import MIN_KIB
 
 # Conservative floor for folding a bf16 base model into a standalone checkpoint.
@@ -38,9 +38,10 @@ def preflight_merge() -> None:
     and adds the resident-LLM check: merging loads the full base model, so an
     LLM already resident for inference would put the base load at risk. Never
     imports torch; non-xwing hosts keep the memory guard and skip the
-    xwing-only inventory. Fails closed on unreadable telemetry. Every denial
-    names the required floor, the available memory and the remediation, without
-    reporting host-identifying telemetry.
+    xwing-only inventory. Fails closed on unreadable telemetry, including an
+    unreadable hostname (previously a traceback or a silent non-xwing
+    fallback). Every denial names the required state, what is available and
+    the remediation, without reporting host-identifying telemetry.
     """
     try:
         available = admission.read_mem_available_kib()
@@ -60,7 +61,15 @@ def preflight_merge() -> None:
             )
         )
 
-    if socket.gethostname().lower().split(".")[0] != "xwing":
+    host = admission.host_identity()
+    if host is None:
+        raise MergePreflightError(
+            "[merge] refused: host identity unreadable; "
+            + _telemetry_denial(
+                "merging", "a resolvable host identity for placement checks",
+            )
+        )
+    if host != "xwing":
         return
 
     try:

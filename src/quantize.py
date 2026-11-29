@@ -12,7 +12,6 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import socket
 import time
 from dataclasses import dataclass
 
@@ -21,6 +20,7 @@ from src import training_admission as admission
 from src.config import Config
 from src.preflight_diagnostics import denial as _denial
 from src.preflight_diagnostics import memory_text as _memory_text
+from src.preflight_diagnostics import telemetry_denial as _telemetry_denial
 from src.training_admission import MIN_KIB
 
 # Quantization loads the full base model (plus GPTQ/AWQ buffers), so it needs
@@ -39,9 +39,10 @@ def preflight_quantize() -> None:
     Mirrors ``src.merge.preflight_merge``: a fail-closed MemAvailable gate on
     every host, plus the xwing-only resident-LLM inventory check. Never imports
     torch and never writes to the filesystem. An idle embedding instance is
-    harmless; a resident LLM is not, because the base load may OOM. Every
-    denial names the required floor, the available memory and the remediation,
-    without reporting host-identifying telemetry.
+    harmless; a resident LLM is not, because the base load may OOM. An
+    unreadable hostname fails closed instead of silently skipping the xwing
+    check. Every denial names the required state, what is available and the
+    remediation, without reporting host-identifying telemetry.
     """
     try:
         available = admission.read_mem_available_kib()
@@ -61,7 +62,15 @@ def preflight_quantize() -> None:
             )
         )
 
-    if socket.gethostname().lower().split(".")[0] != "xwing":
+    host = admission.host_identity()
+    if host is None:
+        raise QuantizePreflightError(
+            "[quantize] refused: host identity unreadable; "
+            + _telemetry_denial(
+                "quantizing", "a resolvable host identity for placement checks",
+            )
+        )
+    if host != "xwing":
         return
 
     try:

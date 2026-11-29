@@ -1008,10 +1008,10 @@ def main(argv: list[str]) -> int:
     cmd = argv[1] if len(argv) > 1 else "help"
     dry = "--dry-run" in argv
     if cmd in {"train", "dpo"} and not dry:
-        from src.training_admission import read_live
+        from src.training_admission import hold_text, read_live
         decision = read_live()
         if not decision.allowed:
-            print(f"[train-admission] HOLD: {decision.reason}", flush=True)
+            print(hold_text(decision), flush=True)
             return 78
     cfg = load()
     label = _parse_label(argv)

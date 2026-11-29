@@ -49,6 +49,25 @@ either GPTQ or AWQ loads a model. It refuses with `QuantizePreflightError`; the
 CLI prints `[error] <reason>` and exits 78. The tests in
 `tests/test_quantize_preflight.py` use synthetic telemetry only.
 
+## Unreadable host identity (2026-11-28)
+
+After node x1-370 was lost in a failed hardware restart, the hostname lookup on
+a host can fail or return blank. `socket.gethostname()` was previously called
+outside every guard: merge/quantize either raised a raw traceback or silently
+treated an unreadable name as "not xwing", skipping the resident-LLM inventory
+check. Both preflights now use `training_admission.host_identity()` and fail
+closed with the shared `telemetry_denial` wording: required host identity,
+available `unreadable`, and remediation (restore the host or accelerator
+(GPU/NPU) and its telemetry, or use xwing placement). Named non-xwing hosts,
+including x1-370, keep the memory-only policy exactly as before; no new gate
+was added.
+
+Training admission uses the same helper: an unreadable hostname now returns a
+`host_identity_unavailable` HOLD with the same actionable wording instead of a
+traceback. All HOLD lines (CLI, direct `src.train.main`, and
+`python -m src.training_admission`) append a required/available/remediation
+detail derived from the unchanged reason code.
+
 ## Recovery latch removed
 
 The operator-retired recovery latch has been deleted from

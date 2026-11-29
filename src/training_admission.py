@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.request import ProxyHandler, build_opener
 
+from src.preflight_diagnostics import REMEDIATION, memory_text, telemetry_denial
+
 STOP = Path("/media/scott/data/finetune-staging/launch-next.stop")
 URL = "http://127.0.0.1:1234/api/v1/models"
 MEMINFO = Path("/proc/meminfo")
@@ -79,9 +81,29 @@ def evaluate(host, stopped, available_kib, some, full, models):
     return Decision(True, "admitted")
 
 
+def host_identity():
+    """Short local hostname, or None when identity cannot be read.
+
+    A failed or blank lookup used to raise a traceback (train admission) or be
+    silently treated as a non-xwing host (merge/quantize preflight). Neither is
+    a trustworthy basis for host-specific placement, so callers fail closed on
+    None. Named hosts, including x1-370, keep their existing policy.
+    """
+    try:
+        raw = socket.gethostname()
+    except (OSError, TypeError, ValueError):
+        return None
+    if not isinstance(raw, str):
+        return None
+    short = raw.strip().lower().split(".")[0]
+    return short or None
+
+
 def read_live():
-    host = socket.gethostname()
-    if host.lower().split(".")[0] != "xwing":
+    host = host_identity()
+    if host is None:
+        return Decision(False, "host_identity_unavailable")
+    if host != "xwing":
         return Decision(True, "other_host")
     try:
         # Even a malformed/symlinked STOP means HOLD. The independent recovery
@@ -107,9 +129,57 @@ def read_live():
     except (OSError, ValueError, TypeError, KeyError):
         return Decision(False, "telemetry_unavailable")
 
+
+def diagnostic(result: Decision | str) -> str:
+    """Explain a HOLD with required-vs-available and remediation.
+
+    Wording only: the allow/deny decision and its reason code are unchanged, so
+    callers that branch on `reason` keep exactly the same policy.
+    """
+    reason = result.reason if isinstance(result, Decision) else result
+    if reason in ("host_identity_unavailable", "telemetry_unavailable"):
+        return telemetry_denial(
+            "training",
+            "a reachable host with readable memory, pressure and model inventory",
+        )
+    if reason == "insufficient_memory":
+        return (
+            f"required floor {memory_text(MIN_KIB)}, available below floor; "
+            f"{REMEDIATION} before training"
+        )
+    if reason == "memory_pressure":
+        return (
+            "required PSI some <= 3.0 and full <= 1.0, available above the gate; "
+            f"{REMEDIATION} before training"
+        )
+    if reason == "stop_file":
+        return (
+            "required an active queue without the operator stop-file, "
+            "available stop-file present; resolve the operator hold before training"
+        )
+    if reason in ("resident_inference", "model_inventory_unavailable",
+                  "model_inventory_invalid"):
+        return (
+            "required an idle, readable local inference inventory, "
+            "available resident LLM or unverifiable inventory; "
+            "stop (unload) the resident LLM, restore the inventory endpoint, "
+            "or use xwing placement before training"
+        )
+    return ""
+
+
+def hold_text(result: Decision) -> str:
+    """Stable [train-admission] HOLD line: reason code plus operator detail."""
+    detail = diagnostic(result)
+    return f"[train-admission] HOLD: {result.reason}" + (f"; {detail}" if detail else "")
+
+
 def main():
     result = read_live()
-    print("[train-admission] " + ("PASS" if result.allowed else "HOLD") + ": " + result.reason, flush=True)
+    if result.allowed:
+        print(f"[train-admission] PASS: {result.reason}", flush=True)
+    else:
+        print(hold_text(result), flush=True)
     return 0 if result.allowed else 78
 
 if __name__ == "__main__":

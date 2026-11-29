@@ -448,13 +448,15 @@ def main(cfg: Config, dry_run: bool = False, source: str | None = None, label: s
     # A read failure denies the work, rather than assuming free GPU capacity.
     if not dry_run:
         try:
-            from src.training_admission import read_live
+            from src.training_admission import hold_text, read_live
             decision = read_live()
         except Exception:
-            print("[train-admission] HOLD: admission_unavailable", flush=True)
+            from src.training_admission import diagnostic
+            print(f"[train-admission] HOLD: admission_unavailable; "
+                  f"{diagnostic('telemetry_unavailable')}", flush=True)
             return 78
         if not decision.allowed:
-            print(f"[train-admission] HOLD: {decision.reason}", flush=True)
+            print(hold_text(decision), flush=True)
             return 78
 
     # Apply LFM3 transformers patches if using LFM3 model
