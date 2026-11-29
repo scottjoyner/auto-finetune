@@ -1,7 +1,10 @@
 """Tests for src.eval (tool-call parsing, scoring, held-out split)."""
 from __future__ import annotations
 
+import hashlib
 import json
+from pathlib import Path
+
 import pytest
 
 from src.eval import (build_disjoint_partition, build_held_out, parse_tool_calls,
@@ -458,3 +461,155 @@ def test_partition_result_is_clean_after_holdout(tmp_path):
     r = build_disjoint_partition(src, tmp_path / "out", frac=0.3, seed=1,
                                  label="x", held_out={"s_x_1"})
     assert verify_dataset(r.train_path, {"s_x_1"})["status"] == "clean"
+
+
+# ── future-run partition builder: contract, manifest and edge cases ───────────
+
+def _raw_jsonl(path, rows):
+    """Write plain JSONL (no provenance sidecar) for partition-only tests."""
+    path = Path(path)
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    return path
+
+
+def _canonical(row):
+    return json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def _rows(path):
+    return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+
+
+def test_partition_rejects_missing_source(tmp_path):
+    with pytest.raises(FileNotFoundError, match="dataset not found"):
+        build_disjoint_partition(tmp_path / "absent.jsonl", tmp_path / "out")
+
+
+@pytest.mark.parametrize("frac", [0.0, 1.0, -0.1, 1.5])
+def test_partition_rejects_out_of_range_fraction(tmp_path, frac):
+    src = _raw_jsonl(tmp_path / "train.x.jsonl", [{"id": i} for i in range(4)])
+    with pytest.raises(ValueError, match="held-out fraction"):
+        build_disjoint_partition(src, tmp_path / "out", frac=frac)
+
+
+def test_partition_rejects_source_with_one_distinct_example(tmp_path):
+    src = _raw_jsonl(tmp_path / "train.x.jsonl", [{"id": 0}] * 4)
+    with pytest.raises(ValueError, match="at least two distinct"):
+        build_disjoint_partition(src, tmp_path / "out", frac=0.5)
+
+
+def test_partition_manifest_matches_result_and_source(tmp_path):
+    rows = [{"id": i, "messages": [{"role": "user", "content": f"q{i}"}]}
+            for i in range(20)]
+    src = _raw_jsonl(tmp_path / "train.x.jsonl", rows)
+    out = tmp_path / "out"
+    r = build_disjoint_partition(src, out, frac=0.25, seed=3, label="x")
+    manifest = json.loads((out / "partition.json").read_text())
+
+    assert manifest["source"] == str(src.resolve())
+    assert manifest["source_sha256"] == hashlib.sha256(src.read_bytes()).hexdigest()
+    assert manifest["source_sha256"] == r.source_sha256
+    assert manifest["seed"] == 3
+    assert manifest["requested_fraction"] == 0.25
+    assert manifest["n_source"] == 20
+    assert manifest["n_train"] == len(r.train_rows)
+    assert manifest["n_eval"] == len(r.eval_rows)
+    assert manifest["n_train"] + manifest["n_eval"] == manifest["n_source"]
+    assert manifest["train_path"] == str(r.train_path)
+    assert manifest["eval_path"] == str(r.eval_path)
+    assert manifest["contamination"] == {"status": "clean", "overlap_count": 0}
+    assert r.train_path.is_file() and r.eval_path.is_file()
+    assert _rows(r.train_path) == r.train_rows
+    assert _rows(r.eval_path) == r.eval_rows
+
+
+def test_partition_keeps_duplicate_rows_on_one_side(tmp_path):
+    base = [{"id": i, "content": f"value-{i}"} for i in range(8)]
+    rows = base + [base[1].copy(), base[4].copy(), base[1].copy()]
+    src = _raw_jsonl(tmp_path / "train.x.jsonl", rows)
+    r = build_disjoint_partition(src, tmp_path / "out", frac=0.5, seed=11)
+
+    sides = {}
+    for row in r.train_rows:
+        sides.setdefault(_canonical(row), set()).add("train")
+    for row in r.eval_rows:
+        sides.setdefault(_canonical(row), set()).add("eval")
+    assert all(len(seen) == 1 for seen in sides.values())
+    assert len(r.train_rows) + len(r.eval_rows) == len(rows)
+
+
+def test_partition_preserves_source_order_in_both_halves(tmp_path):
+    rows = [{"id": i} for i in range(12)]
+    src = _raw_jsonl(tmp_path / "train.x.jsonl", rows)
+    r = build_disjoint_partition(src, tmp_path / "out", frac=0.4, seed=2)
+    train_ids = [row["id"] for row in r.train_rows]
+    eval_ids = [row["id"] for row in r.eval_rows]
+    assert train_ids == sorted(train_ids)
+    assert eval_ids == sorted(eval_ids)
+    assert sorted(train_ids + eval_ids) == list(range(12))
+    assert [row["id"] for row in _rows(r.train_path)] == train_ids
+    assert [row["id"] for row in _rows(r.eval_path)] == eval_ids
+
+
+def test_partition_seed_changes_the_holdout(tmp_path):
+    src = _raw_jsonl(tmp_path / "train.x.jsonl", [{"id": i} for i in range(20)])
+    first = build_disjoint_partition(src, tmp_path / "a", frac=0.25, seed=1)
+    second = build_disjoint_partition(src, tmp_path / "b", frac=0.25, seed=2)
+    assert {row["id"] for row in first.eval_rows} != {row["id"] for row in second.eval_rows}
+
+
+@pytest.mark.parametrize("frac", [0.01, 0.99])
+def test_partition_keeps_both_halves_nonempty_at_extreme_fractions(tmp_path, frac):
+    src = _raw_jsonl(tmp_path / "train.x.jsonl", [{"id": i} for i in range(6)])
+    r = build_disjoint_partition(src, tmp_path / "out", frac=frac, seed=5)
+    assert r.train_rows and r.eval_rows
+    assert r.contamination["status"] == "clean"
+
+
+def test_partition_label_is_inferred_from_source_name(tmp_path):
+    rows = [{"id": i} for i in range(4)]
+    src = _raw_jsonl(tmp_path / "train.focused.jsonl", rows)
+    root = tmp_path / "out"
+    inferred = build_disjoint_partition(src, root, frac=0.5, seed=1)
+    explicit = build_disjoint_partition(src, root, frac=0.5, seed=1, label="other")
+
+    assert inferred.train_path == root / "datasets" / "train.focused.jsonl"
+    assert inferred.eval_path == root / "eval" / "held-out-focused.jsonl"
+    assert explicit.train_path == root / "datasets" / "train.other.jsonl"
+    assert explicit.eval_path == root / "eval" / "held-out-other.jsonl"
+
+
+def test_partition_rerun_replaces_outputs_without_temp_files(tmp_path):
+    src = _raw_jsonl(tmp_path / "train.x.jsonl", [{"id": i} for i in range(10)])
+    root = tmp_path / "out"
+    first = build_disjoint_partition(src, root, frac=0.3, seed=8, label="x")
+    expected_train = first.train_path.read_bytes()
+    expected_eval = first.eval_path.read_bytes()
+    expected_manifest = (root / "partition.json").read_bytes()
+    first.train_path.write_text("stale content\n")
+
+    second = build_disjoint_partition(src, root, frac=0.3, seed=8, label="x")
+    assert second.train_path.read_bytes() == expected_train
+    assert second.eval_path.read_bytes() == expected_eval
+    assert (root / "partition.json").read_bytes() == expected_manifest
+    assert list(root.rglob("*.tmp")) == []
+
+
+def test_partition_preserves_utf8_content(tmp_path):
+    rows = [{"id": 0, "content": "héllo ❯"}, {"id": 1, "content": "sëcond ❮"}]
+    src = _raw_jsonl(tmp_path / "train.x.jsonl", rows)
+    r = build_disjoint_partition(src, tmp_path / "out", frac=0.5, seed=1)
+    assert "héllo ❯" in r.train_path.read_text() + r.eval_path.read_text()
+    assert "sëcond ❮" in r.train_path.read_text() + r.eval_path.read_text()
+    assert {_canonical(row) for row in r.train_rows + r.eval_rows} == {
+        _canonical(row) for row in rows}
+
+
+def test_build_held_out_defaults_to_future_runs_dir(tmp_path):
+    d = tmp_path / "datasets"
+    d.mkdir()
+    _dataset(d / "train.ssd.jsonl", 10, "ssd")
+    out = build_held_out(str(d), "ssd", frac=0.2, seed=5)
+    expected = d.parent / "future-runs" / "ssd-seed5" / "eval" / "held-out-ssd.jsonl"
+    assert out == expected
+    assert out.is_file()
