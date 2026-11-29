@@ -21,6 +21,13 @@ from urllib.request import Request, urlopen
 
 from src import flags
 from src.config import Config
+from src.notify_metrics import (
+    EVENT_SEVERITY,
+    build_notification_record,
+    build_webhook_payload,
+    is_known_event,
+    severity_for_event,
+)
 
 
 @dataclass
@@ -33,20 +40,8 @@ class Notification:
     data: dict | None = None
 
 
-# Event severity mapping
-EVENT_SEVERITY = {
-    "training_complete": "info",
-    "training_started": "info",
-    "training_failed": "error",
-    "deploy_complete": "info",
-    "deploy_failed": "error",
-    "rollback_complete": "info",
-    "rollback_failed": "error",
-    "harvest_complete": "info",
-    "harvest_failed": "error",
-    "eval_complete": "info",
-    "error": "error",
-}
+# EVENT_SEVERITY is defined in src.notify_metrics and re-exported here so
+# existing callers of `from src.notify import EVENT_SEVERITY` keep working.
 
 
 def send_desktop(title: str, message: str) -> bool:
@@ -71,13 +66,7 @@ def send_webhook(url: str, notification: Notification) -> bool:
     if not url:
         return False
 
-    payload = json.dumps({
-        "text": f"[{notification.severity.upper()}] {notification.event}: {notification.message}",
-        "event": notification.event,
-        "severity": notification.severity,
-        "timestamp": notification.timestamp,
-        "data": notification.data,
-    }).encode()
+    payload = build_webhook_payload(notification)
 
     req = Request(url, data=payload, headers={"Content-Type": "application/json"})
 
@@ -114,13 +103,7 @@ def log_notification(notification: Notification, log_dir: str):
     os.makedirs(log_dir, exist_ok=True)
     log_file = os.path.join(log_dir, "notifications.jsonl")
     with open(log_file, "a") as f:
-        f.write(json.dumps({
-            "event": notification.event,
-            "message": notification.message,
-            "timestamp": notification.timestamp,
-            "severity": notification.severity,
-            "data": notification.data,
-        }) + "\n")
+        f.write(json.dumps(build_notification_record(notification)) + "\n")
 
 
 def send_notification(
@@ -133,8 +116,8 @@ def send_notification(
 
     Returns dict of channel -> success status.
     """
-    severity = EVENT_SEVERITY.get(event, "info")
-    if event not in EVENT_SEVERITY:
+    severity = severity_for_event(event)
+    if not is_known_event(event):
         # A misspelled or unregistered event used to land on "info" silently,
         # so e.g. "training_faild" rendered a failure as informational. Keep the
         # severity non-escalating to avoid alert fatigue, but say so where the

@@ -18,22 +18,25 @@ from dataclasses import asdict, dataclass
 from src import flags
 from src.config import Config
 from src.locking import atomic_write_json
+from src.notify_metrics import (
+    LOWER_IS_BETTER,
+    build_summary,
+    compare_metric_values,
+    is_regression,
+    metric_direction,
+    regression_direction,
+)
 
 METRICS_FILE = "training-metrics.json"
 
-# Explicit, not a substring test on the metric name. "loss" in metric
-# misclassified eval_perplexity as higher-is-better, so get_best returned the
-# *worst* model and detect_regression reported a 25x perplexity blow-up as
-# "latest is best". Lower is better for all of these.
-LOWER_IS_BETTER = frozenset({
-    "train_loss", "train_loss_final", "eval_loss", "eval_perplexity",
-    "train_runtime_seconds",
-})
+__all__ = [
+    "LOWER_IS_BETTER", "METRICS_FILE", "MetricsTracker", "TrainingMetrics",
+    "main", "metric_direction",
+]
 
-
-def metric_direction(metric: str) -> str:
-    """Return "lower" or "higher" -- which way is an improvement."""
-    return "lower" if metric in LOWER_IS_BETTER else "higher"
+# The direction table and the pure comparison helpers live in
+# src.notify_metrics; the names are re-exported here so existing callers of
+# `from src.metrics import LOWER_IS_BETTER, metric_direction` keep working.
 
 
 @dataclass
@@ -159,14 +162,8 @@ class MetricsTracker:
         if latest_val is None or best_val is None:
             return False, "metric not available"
 
-        if metric_direction(metric) == "lower":
-            # Lower is better - regression if latest is higher
-            regression = latest_val > best_val * (1 + threshold)
-            direction = "higher"
-        else:
-            # Higher is better - regression if latest is lower
-            regression = latest_val < best_val * (1 - threshold)
-            direction = "lower"
+        regression = is_regression(latest_val, best_val, metric, threshold)
+        direction = regression_direction(metric)
 
         if regression:
             return True, (
@@ -212,13 +209,10 @@ class MetricsTracker:
             v1_val = getattr(v1_model, field, None)
             v2_val = getattr(v2_model, field, None)
             if v1_val is not None and v2_val is not None:
-                delta = v2_val - v1_val
-                pct = (delta / abs(v1_val) * 100) if v1_val != 0 else 0
                 comparison["metrics"][field] = {
                     "v1": v1_val,
                     "v2": v2_val,
-                    "delta": delta,
-                    "pct_change": round(pct, 2),
+                    **compare_metric_values(v1_val, v2_val),
                 }
 
         return comparison
@@ -235,14 +229,7 @@ class MetricsTracker:
         losses = [m.eval_loss for m in metrics if m.eval_loss is not None]
         tools = [m.tool_exact_match for m in metrics if m.tool_exact_match is not None]
 
-        return {
-            "count": len(metrics),
-            "labels": list(set(m.label for m in metrics)),
-            "avg_eval_loss": sum(losses) / len(losses) if losses else None,
-            "best_eval_loss": min(losses) if losses else None,
-            "avg_tool_exact": sum(tools) / len(tools) if tools else None,
-            "best_tool_exact": max(tools) if tools else None,
-        }
+        return build_summary(len(metrics), [m.label for m in metrics], losses, tools)
 
 
 def main(cfg: Config, argv: list[str]) -> int:
