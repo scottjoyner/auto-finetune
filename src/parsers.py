@@ -108,6 +108,8 @@ def parse_native_tool_calls(text: str) -> list[dict]:
         name = obj.get("name")
         if name is None and "function" in obj:
             fn = obj["function"]
+            if not isinstance(fn, dict):
+                continue
             name = fn.get("name")
             args = fn.get("parameters")
             if args is None:

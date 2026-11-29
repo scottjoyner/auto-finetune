@@ -1,6 +1,8 @@
 """Tests for src.parsers (shared tool-call parsers)."""
 from __future__ import annotations
 
+import pytest
+
 from src import parsers as P
 
 
@@ -72,6 +74,26 @@ def test_parse_native_skips_non_call_blocks():
 def test_parse_native_skips_unparseable_json():
     assert P.parse_native_tool_calls('{not valid json{{') == []
     assert P.parse_native_tool_calls('{"foo": [1,2,3]}') == []
+
+
+@pytest.mark.parametrize(
+    "bad_function",
+    ['"bash"', "[1, 2]", "null", "42", "true", "3.5"],
+)
+def test_parse_native_skips_non_dict_function(bad_function):
+    # A non-dict `function` value must be skipped rather than raising
+    # AttributeError when the parser tries to call .get() on it.
+    assert P.parse_native_tool_calls('{"function": ' + bad_function + "}") == []
+
+
+def test_parse_native_non_dict_function_does_not_swallow_valid_calls():
+    txt = (
+        '{"function": "bash"} '
+        '{"function": {"name": "write", "parameters": {"filePath": "a"}}}'
+    )
+    assert P.parse_native_tool_calls(txt) == [
+        {"name": "write", "args": {"filePath": "a"}}
+    ]
 
 
 def test_balanced_brace_spans():
