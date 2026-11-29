@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -83,6 +84,9 @@ def export_gguf(checkpoint_path: str, output_path: str,
     """Export model to GGUF format (requires llama.cpp)."""
     result = ExportResult(format=f"gguf-{quantize}", output_path=output_path)
     start = time.time()
+    # Temporary merge output: always removed, even on an early return or error,
+    # so a failed export cannot strand a full copy of the model on disk.
+    merged_dir = output_path + ".merged"
     try:
         # Check for llama.cpp conversion script
         convert_script = None
@@ -100,7 +104,6 @@ def export_gguf(checkpoint_path: str, output_path: str,
         os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
 
         # First merge if needed
-        merged_dir = output_path + ".merged"
         merge_result = export_merged(checkpoint_path, merged_dir)
         if not merge_result.success:
             result.error = f"Merge failed: {merge_result.error}"
@@ -118,14 +121,13 @@ def export_gguf(checkpoint_path: str, output_path: str,
         if os.path.exists(output_path):
             result.size_bytes = os.path.getsize(output_path)
 
-        # Cleanup merged dir
-        import shutil
-        if os.path.exists(merged_dir):
-            shutil.rmtree(merged_dir)
-
     except Exception as e:
         result.error = str(e)
-    result.duration_seconds = time.time() - start
+    finally:
+        if os.path.isdir(merged_dir):
+            shutil.rmtree(merged_dir, ignore_errors=True)
+        # Early returns above must report their real duration too, not 0.0s.
+        result.duration_seconds = time.time() - start
     return result
 
 

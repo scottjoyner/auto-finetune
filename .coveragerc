@@ -21,7 +21,6 @@ omit =
     src/deploy_destroyer.py
     src/destroyer_deploy.py
     src/feedback_loop.py
-    src/model_export.py
     src/model_registry.py
     src/multi_source_fusion.py
     src/neo4j_cdc.py
