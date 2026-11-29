@@ -27,6 +27,7 @@ from src.quantize import (
     _row_text,
     calibration_from_corpus,
     main,
+    quantize_awq,
     quantize_gptq,
 )
 
@@ -129,6 +130,40 @@ def _install_fake_gptq(monkeypatch, model):
     monkeypatch.setitem(sys.modules, "auto_gptq", mod)
 
 
+def _install_fake_awq(monkeypatch, model, events=None):
+    """Register a usable stand-in for autoawq (same ModuleSpec caveat as GPTQ)."""
+    import sys
+    import types
+    from importlib.machinery import ModuleSpec
+
+    mod = types.ModuleType("awq")
+    mod.__spec__ = ModuleSpec("awq", None)
+
+    def from_pretrained(*args, **kwargs):
+        if events is not None:
+            events.append("awq-load")
+        return model
+
+    mod.AutoAWQForCausalLM = type("AutoAWQForCausalLM", (), {
+        "from_pretrained": staticmethod(from_pretrained)})
+    monkeypatch.setitem(sys.modules, "awq", mod)
+
+
+def _install_lfm3_patch_mocks(monkeypatch, is_lfm3: bool, events: list):
+    """Mock the LFM3 detection/patch pair imported inside quantize_awq."""
+    import src.lfm3_support as lfm3
+
+    def fake_is_lfm3(path):
+        events.append("is-lfm3")
+        return is_lfm3
+
+    def fake_patch():
+        events.append("lfm3-patch")
+
+    monkeypatch.setattr(lfm3, "is_lfm3_model", fake_is_lfm3)
+    monkeypatch.setattr(lfm3, "patch_transformers_for_lfm3", fake_patch)
+
+
 class _FakeTok:
     def __call__(self, text, return_tensors=None):
         self.last = text
@@ -150,6 +185,24 @@ class _RecordingModel:
 
     def quantize(self, cal_data, batch_size=1):
         self.texts = list(cal_data)
+
+    def save_quantized(self, path):
+        os.makedirs(path, exist_ok=True)
+        with open(os.path.join(path, "q.bin"), "wb") as fh:
+            fh.write(self.payload)
+
+
+class _RecordingAWQModel:
+    """Records the tokenizer and quant config handed to AWQ."""
+
+    def __init__(self, payload=b"x" * 1024):
+        self.tokenizer = None
+        self.quant_config = None
+        self.payload = payload
+
+    def quantize(self, tokenizer, quant_config=None):
+        self.tokenizer = tokenizer
+        self.quant_config = quant_config
 
     def save_quantized(self, path):
         os.makedirs(path, exist_ok=True)
@@ -216,6 +269,68 @@ def test_gptq_missing_dependency_is_reported_not_raised(tmp_path):
     assert result.success is False
     assert result.output_path == ""
     assert "missing dependency" in result.message or "failed" in result.message
+
+
+# --- quantize_awq LFM3 patch (mocked, no model loaded) ----------------------
+
+def test_awq_applies_lfm3_patch_before_loading_model(tmp_path, monkeypatch):
+    src = _merged(tmp_path)
+    out = os.path.join(str(tmp_path), "out")
+    events: list[str] = []
+    model = _RecordingAWQModel()
+    tok = _FakeTok()
+    _install_fake_awq(monkeypatch, model, events)
+    _install_lfm3_patch_mocks(monkeypatch, True, events)
+    monkeypatch.setattr(AutoTokenizer, "from_pretrained",
+                        staticmethod(lambda *a, **k: tok))
+
+    result = quantize_awq(src, out, bits=4)
+
+    assert result.success, result.message
+    # The patch must run before the model is loaded, or LFM3's nested rope
+    # config can fail during from_pretrained.
+    assert events == ["is-lfm3", "lfm3-patch", "awq-load"]
+    assert model.tokenizer is tok
+    assert model.quant_config == {"zero_point": True, "q_group_size": 128, "w_bit": 4}
+    assert os.path.exists(os.path.join(out, "q.bin"))
+
+
+def test_awq_skips_lfm3_patch_for_non_lfm3_model(tmp_path, monkeypatch):
+    src = _merged(tmp_path)
+    out = os.path.join(str(tmp_path), "out")
+    events: list[str] = []
+    model = _RecordingAWQModel()
+    _install_fake_awq(monkeypatch, model, events)
+    _install_lfm3_patch_mocks(monkeypatch, False, events)
+    monkeypatch.setattr(AutoTokenizer, "from_pretrained",
+                        staticmethod(lambda *a, **k: _FakeTok()))
+
+    result = quantize_awq(src, out, bits=4)
+
+    assert result.success, result.message
+    assert events == ["is-lfm3", "awq-load"]
+    assert result.message == "AWQ 4-bit quantized"
+
+
+def test_awq_reports_failed_lfm3_patch_without_loading(tmp_path, monkeypatch):
+    src = _merged(tmp_path)
+    out = os.path.join(str(tmp_path), "out")
+    events: list[str] = []
+    _install_fake_awq(monkeypatch, _RecordingAWQModel(), events)
+    _install_lfm3_patch_mocks(monkeypatch, True, events)
+
+    def failing_patch():
+        raise RuntimeError("broken rope patch")
+
+    monkeypatch.setattr("src.lfm3_support.patch_transformers_for_lfm3", failing_patch)
+
+    result = quantize_awq(src, out, bits=4)
+
+    assert result.success is False
+    assert "broken rope patch" in result.message
+    assert result.output_path == ""
+    assert events == ["is-lfm3"], "model loaded despite a failed LFM3 patch"
+    assert not os.path.exists(out)
 
 
 # --- CLI argument handling -------------------------------------------------
