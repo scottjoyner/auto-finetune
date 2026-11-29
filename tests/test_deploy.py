@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+from unittest.mock import MagicMock, patch
 
 import pytest
 from conftest import make_cfg
@@ -381,6 +382,34 @@ def test_multi_rollback_defaults_to_discovered_nodes(monkeypatch, tmp_path):
     results = multi_rollback(make_cfg(), "combined", [], inference_base=str(tmp_path))
     assert [r.success for r in results] == [True]
     assert seen == ["local"]
+
+
+@pytest.mark.parametrize("dir_name, expected_trust", [
+    ("plain-model", False),
+    ("LFM3-1.7B", True),
+])
+def test_health_check_trust_remote_code_is_conditional(
+    tmp_path, monkeypatch, dir_name, expected_trust
+):
+    """Remote code executes only for LFM3, not for ordinary local bases."""
+    from src import lfm3_support
+    from src.deploy import _health_check
+
+    model_dir = tmp_path / dir_name
+    model_dir.mkdir()
+    for name in ("config.json", "tokenizer.json"):
+        (model_dir / name).write_text("{}")
+
+    patcher = MagicMock()
+    monkeypatch.setattr(lfm3_support, "patch_transformers_for_lfm3", patcher)
+    tokenizer = MagicMock(return_value={"input_ids": [1, 2]})
+    with patch("transformers.AutoTokenizer", return_value=tokenizer) as at:
+        assert _health_check(str(model_dir)) is True
+
+    at.from_pretrained.assert_called_once_with(
+        str(model_dir), trust_remote_code=expected_trust
+    )
+    assert patcher.called is expected_trust
 
 
 def test_multi_rollback_reports_nothing_to_rollback(tmp_path):
