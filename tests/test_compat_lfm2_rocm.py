@@ -346,6 +346,29 @@ def test_apply_to_model_rescue_reraises_non_miopen(monkeypatch):
     monkeypatch.setattr(nn.Conv1d, "forward", real)
 
 
+def test_apply_to_model_rescue_only_catches_runtimeerror(monkeypatch):
+    # R53 pinned that _is_miopen_error() classifies *any* Exception type, but
+    # rescue() narrows its own except to RuntimeError. A non-RuntimeError whose
+    # text still looks like an MIOpen failure must propagate untouched and must
+    # NOT trigger the unfold fallback. This is the one rescue() control-flow
+    # path left unpinned by the native-ok / miopen-runtime / reraise tests.
+    import src.compat_lfm2_rocm as mod
+    net = _Net()
+    x = torch.randn(2, 4, 12)
+    monkeypatch.setenv("LFM_CONV_FALLBACK", "auto")
+    apply_to_model(net)
+
+    sentinel = ValueError("MIOpen: no suitable algorithm")
+    monkeypatch.setattr(nn.Conv1d, "forward",
+                        lambda self, inp: (_ for _ in ()).throw(sentinel))
+    monkeypatch.setattr(mod, "_unfold_conv1d",
+                        lambda *a, **k: (_ for _ in ()).throw(
+                            AssertionError("fallback ran for non-RuntimeError")))
+    with pytest.raises(ValueError) as excinfo:
+        net.conv(x)
+    assert excinfo.value is sentinel
+
+
 def test_apply_to_model_leaves_state_dict_keys_intact(monkeypatch):
     net = _Net()
     before = set(net.state_dict().keys())
