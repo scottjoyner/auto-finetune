@@ -291,3 +291,90 @@ def test_quantize_status_lists_quantized_dirs(tmp_path, capsys):
     assert "merged-4bit" in out
     # the un-quantized merged dir must not be reported as quantized
     assert out.count("toolcall-v5-3b-") == 1
+
+
+# --- LFM3 patch in quantize_gptq -------------------------------------------
+
+def _install_fake_gptq_recording_load(monkeypatch, events):
+    """auto_gptq stand-in that records when the model is constructed."""
+    import sys
+    import types
+    from importlib.machinery import ModuleSpec
+
+    model = _RecordingModel()
+
+    def from_pretrained(*args, **kwargs):
+        events.append("model_load")
+        return model
+
+    mod = types.ModuleType("auto_gptq")
+    mod.__spec__ = ModuleSpec("auto_gptq", None)
+    mod.AutoGPTQForCausalLM = type("AutoGPTQForCausalLM", (), {
+        "from_pretrained": staticmethod(from_pretrained)})
+    mod.BaseQuantizeConfig = type("BaseQuantizeConfig", (), {
+        "__init__": lambda self, **k: None})
+    monkeypatch.setitem(sys.modules, "auto_gptq", mod)
+    return model
+
+
+def test_gptq_applies_lfm3_patch_before_loading_model(tmp_path, monkeypatch):
+    """LFM3's rope monkey-patch must be installed before transformers loads it."""
+    import src.lfm3_support as support
+
+    events = []
+    _install_fake_gptq_recording_load(monkeypatch, events)
+    monkeypatch.setattr(AutoTokenizer, "from_pretrained",
+                        staticmethod(lambda *a, **k: _FakeTok()))
+
+    def fake_patch():
+        events.append("lfm3_patch")
+
+    monkeypatch.setattr(support, "patch_transformers_for_lfm3", fake_patch)
+
+    src = _merged(tmp_path, "LFM3-1.7B")
+    assert support.is_lfm3_model(src)  # guard: the path really is detected as LFM3
+
+    result = quantize_gptq(src, os.path.join(str(tmp_path), "out"))
+    assert result.success, result.message
+    assert events.count("lfm3_patch") == 1
+    assert events.index("lfm3_patch") < events.index("model_load"), (
+        "patch must precede model construction or LFM3's nested rope params break")
+
+
+def test_gptq_skips_patch_for_regular_model(tmp_path, monkeypatch):
+    import src.lfm3_support as support
+
+    events = []
+    _install_fake_gptq_recording_load(monkeypatch, events)
+    monkeypatch.setattr(AutoTokenizer, "from_pretrained",
+                        staticmethod(lambda *a, **k: _FakeTok()))
+
+    def must_not_patch():
+        raise AssertionError("LFM3 patch must not run for a non-LFM3 model")
+
+    monkeypatch.setattr(support, "patch_transformers_for_lfm3", must_not_patch)
+
+    src = _merged(tmp_path, "combined")
+    assert not support.is_lfm3_model(src)
+
+    result = quantize_gptq(src, os.path.join(str(tmp_path), "out"))
+    assert result.success, result.message
+    assert events == ["model_load"]
+
+
+def test_gptq_checks_lfm3_against_model_path(tmp_path, monkeypatch):
+    """Detection must use the source model path, not the derived label."""
+    import src.lfm3_support as support
+
+    seen = []
+    monkeypatch.setattr(support, "is_lfm3_model",
+                        lambda path: seen.append(path) or False)
+    _install_fake_gptq(monkeypatch, _RecordingModel())
+    monkeypatch.setattr(AutoTokenizer, "from_pretrained",
+                        staticmethod(lambda *a, **k: _FakeTok()))
+
+    src = _merged(tmp_path, "combined")
+    result = quantize_gptq(src, os.path.join(str(tmp_path), "out"))
+    assert result.success, result.message
+    assert seen == [src]
+
