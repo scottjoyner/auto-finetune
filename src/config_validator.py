@@ -98,7 +98,13 @@ def validate(cfg: Config) -> list[str]:
 
 def is_lfm3_config(cfg: Any) -> bool:
     """Return True if the config targets an LFM3 model."""
-    if hasattr(cfg, "get") and callable(cfg.get):
+    if isinstance(cfg, dict):
+        # Plain dicts have .get too, so they must be handled before the generic
+        # mapping branch: cfg.get("train", "model_name") would return the whole
+        # train dict rather than the model name.
+        train = cfg.get("train", {}) or {}
+        model_name = train.get("model_name") if isinstance(train, dict) else None
+    elif hasattr(cfg, "get") and callable(cfg.get):
         try:
             model_name = cfg.get("train", "model_name")
         except Exception:
@@ -110,9 +116,6 @@ def is_lfm3_config(cfg: Any) -> bool:
                     model_name = train.get("model_name")
             except Exception:
                 model_name = None
-    elif isinstance(cfg, dict):
-        train = cfg.get("train", {}) or {}
-        model_name = train.get("model_name") if isinstance(train, dict) else None
     else:
         model_name = getattr(cfg, "model_name", None)
     return is_lfm3_model(model_name or "")
