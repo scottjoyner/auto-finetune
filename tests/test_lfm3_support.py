@@ -73,3 +73,68 @@ def test_load_lfm3_chat_template_fails_closed_when_missing(monkeypatch):
 
     with pytest.raises(FileNotFoundError):
         support.load_lfm3_chat_template(Dummy(), "/also-missing/LFM3-1.7B")
+
+
+def test_load_lfm3_chat_template_fails_closed_with_mocked_missing_files(monkeypatch):
+    """Real helper + mocked file IO: no template anywhere means a hard failure.
+
+    Train and eval must not silently disagree via an inline fallback template.
+    When every candidate path fails ``isfile``, the real helper raises
+    ``FileNotFoundError``, never opens a file, and leaves the tokenizer's
+    ``chat_template`` untouched.
+    """
+    import os
+    from unittest.mock import patch
+
+    import pytest
+
+    import src.lfm3_support as support
+
+    checked = []
+
+    def fake_isfile(path):
+        checked.append(path)
+        return False
+
+    monkeypatch.setattr(support.os.path, "isfile", fake_isfile)
+
+    class Dummy:
+        chat_template = None
+
+    d = Dummy()
+    with patch("builtins.open", side_effect=AssertionError("no template to read")):
+        with pytest.raises(FileNotFoundError) as exc:
+            support.load_lfm3_chat_template(d, "LiquidAI/LFM3-1.7B", "/extra/base")
+
+    assert d.chat_template is None
+    assert all(path.endswith("chat_template.jinja") for path in checked)
+    assert checked == [
+        os.path.join("LiquidAI/LFM3-1.7B", "chat_template.jinja"),
+        os.path.join(support.LFM3_MODEL_LOCAL_PATH, "chat_template.jinja"),
+        os.path.join("/extra/base", "chat_template.jinja"),
+    ]
+    error = str(exc.value)
+    assert "chat_template.jinja" in error
+    assert "/extra/base" in error  # extra bases must be reported too
+
+
+def test_load_lfm3_chat_template_fails_closed_when_template_is_not_a_file(monkeypatch):
+    """A directory named chat_template.jinja is not a template: fail closed.
+
+    The helper gates on ``isfile`` (not ``exists``); a path that exists but is
+    not a regular file must still raise rather than silently setting a template.
+    """
+    import pytest
+
+    import src.lfm3_support as support
+
+    monkeypatch.setattr(support.os.path, "exists", lambda path: True)
+    monkeypatch.setattr(support.os.path, "isfile", lambda path: False)
+
+    class Dummy:
+        chat_template = None
+
+    d = Dummy()
+    with pytest.raises(FileNotFoundError):
+        support.load_lfm3_chat_template(d, "LiquidAI/LFM3-1.7B")
+    assert d.chat_template is None
