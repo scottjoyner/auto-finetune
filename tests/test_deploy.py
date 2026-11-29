@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+from unittest.mock import MagicMock
 
 import pytest
 from conftest import make_cfg
@@ -187,6 +188,94 @@ def test_health_check_rejects_incomplete_model(tmp_path):
     empty.mkdir()
     assert _health_check(str(empty)) is False
     assert _health_check(str(tmp_path / "does-not-exist")) is False
+
+
+# --- _health_check: LFM3 path resolution ------------------------------------
+# No real models, tokenizer or LFM3 checkout is loaded: only the path chosen
+# for file checks / tokenizer loading and the trust_remote_code flag matter.
+
+LFM3_NAME = "LiquidAI/LFM3-1.7B"
+
+
+def _stub_lfm3_support(monkeypatch, local_path, *also_lfm3):
+    """Stub LFM3 helpers so only the named paths count as LFM3."""
+    from src import lfm3_support
+
+    lfm3_paths = {LFM3_NAME, str(local_path), *(str(p) for p in also_lfm3)}
+    monkeypatch.setattr(lfm3_support, "is_lfm3_model",
+                        lambda name: str(name) in lfm3_paths)
+    monkeypatch.setattr(lfm3_support, "LFM3_MODEL_LOCAL_PATH", str(local_path))
+    patched = MagicMock()
+    monkeypatch.setattr(lfm3_support, "patch_transformers_for_lfm3", patched)
+    return patched
+
+
+def _stub_tokenizer(monkeypatch):
+    """Stub transformers.AutoTokenizer, returning the from_pretrained mock."""
+    import transformers
+
+    at = MagicMock()
+    at.from_pretrained.return_value = MagicMock(return_value={"input_ids": [1, 2]})
+    monkeypatch.setattr(transformers, "AutoTokenizer", at)
+    return at.from_pretrained
+
+
+def _fake_model_dir(path, files=("config.json", "tokenizer.json")):
+    path.mkdir(parents=True, exist_ok=True)
+    for name in files:
+        (path / name).write_text("{}")
+    return path
+
+
+def test_health_check_resolves_lfm3_name_to_local_checkout(monkeypatch, tmp_path):
+    # An HF-style LFM3 name is not a directory: both the required-file check
+    # and the tokenizer load must use the pinned local checkout instead.
+    local = _fake_model_dir(tmp_path / "LFM3-1.7B")
+    patched = _stub_lfm3_support(monkeypatch, local)
+    from_pretrained = _stub_tokenizer(monkeypatch)
+
+    from src.deploy import _health_check
+    assert _health_check(LFM3_NAME) is True
+    from_pretrained.assert_called_once_with(str(local), trust_remote_code=True)
+    patched.assert_called_once_with()
+
+
+def test_health_check_keeps_existing_lfm3_directory(monkeypatch, tmp_path):
+    # A deployed LFM3 model is a real directory on the node; rewriting it to
+    # the global checkout (which may not exist there) would fail the check.
+    deployed = _fake_model_dir(tmp_path / "deployed-LFM3")
+    global_checkout = tmp_path / "global-LFM3-checkout"  # deliberately incomplete
+    global_checkout.mkdir()
+    patched = _stub_lfm3_support(monkeypatch, global_checkout, deployed)
+    from_pretrained = _stub_tokenizer(monkeypatch)
+
+    from src.deploy import _health_check
+    assert _health_check(str(deployed)) is True
+    from_pretrained.assert_called_once_with(str(deployed), trust_remote_code=True)
+    patched.assert_called_once_with()
+
+
+def test_health_check_lfm3_name_fails_when_local_checkout_incomplete(monkeypatch, tmp_path):
+    local = _fake_model_dir(tmp_path / "LFM3-1.7B", files=("config.json",))
+    _stub_lfm3_support(monkeypatch, local)
+    from_pretrained = _stub_tokenizer(monkeypatch)
+
+    from src.deploy import _health_check
+    assert _health_check(LFM3_NAME) is False
+    from_pretrained.assert_not_called()
+
+
+def test_health_check_non_lfm3_path_is_not_rewritten(monkeypatch, tmp_path):
+    model = _fake_model_dir(tmp_path / "plain-model")
+    local = tmp_path / "LFM3-1.7B"  # pin a deliberately incomplete checkout
+    local.mkdir()
+    patched = _stub_lfm3_support(monkeypatch, local)
+    from_pretrained = _stub_tokenizer(monkeypatch)
+
+    from src.deploy import _health_check
+    assert _health_check(str(model)) is True
+    from_pretrained.assert_called_once_with(str(model), trust_remote_code=False)
+    patched.assert_not_called()
 
 
 def test_get_model_size_sums_files(tmp_path):
