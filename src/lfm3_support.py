@@ -125,8 +125,14 @@ def patch_transformers_for_lfm3() -> None:
     RotaryEmbeddingConfigMixin.validate_rope = patched_validate
 
 def is_lfm3_model(model_name: str) -> bool:
-    """Check if the model name refers to an LFM3 model."""
-    if not model_name:
+    """Check if the model name refers to an LFM3 model.
+
+    Only string (or path-like) names are inspected. Other values fail closed so
+    a malformed config entry cannot crash detection with AttributeError/TypeError.
+    """
+    if isinstance(model_name, os.PathLike):
+        model_name = os.fspath(model_name)
+    if not isinstance(model_name, str) or not model_name:
         return False
     return "lfm3" in model_name.lower()
 
