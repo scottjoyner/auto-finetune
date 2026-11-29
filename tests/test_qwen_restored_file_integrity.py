@@ -11,6 +11,16 @@ from scripts import qwen_protected_backup_plan as planner
 from scripts import qwen_restored_file_integrity as v
 
 
+@pytest.fixture(autouse=True)
+def deterministic_backup_capacity(monkeypatch):
+    """Keep fixture outcomes independent of the host filesystem's free space."""
+    class FakeStat:
+        f_bavail = 1_000_000_000
+        f_frsize = 4096
+
+    monkeypatch.setattr(planner.os, "statvfs", lambda _: FakeStat())
+
+
 def fixture(tmp_path):
     original=tmp_path/"source"
     backup=tmp_path/"nominal-backup"
@@ -24,6 +34,7 @@ def fixture(tmp_path):
             (cp/name).write_bytes((f"fixture-{step}-{name}").encode())
     d=planner.plan(original,backup,hash_files=True)
     assert d["total_checkpoint_files"]==22
+    assert d["backup_free_bytes_reported"]==1_000_000_000*4096
     assert d["hashes_collected"] and d["reasons"]==[
         "backup_storage_independence_not_proven"
     ]
