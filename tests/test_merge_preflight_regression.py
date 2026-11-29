@@ -132,6 +132,18 @@ def test_resident_llm_refuses_before_output_dir(telemetry, forbid_model_load, tm
     assert not out.exists()
 
 
+def test_unknown_hostname_fails_closed(telemetry, monkeypatch):
+    """An unresolvable identity must not skip the xwing resident-LLM check."""
+    def no_hostname():
+        raise OSError("hostname unavailable")
+
+    set_available, _ = telemetry
+    set_available(M.MIN_MERGE_AVAILABLE_KIB)
+    monkeypatch.setattr(A.socket, "gethostname", no_hostname)
+    with pytest.raises(M.MergePreflightError, match="cannot determine host identity"):
+        M.preflight_merge()
+
+
 def test_other_host_skips_inventory_with_headroom(telemetry, monkeypatch):
     def forbidden(*a, **k):
         raise AssertionError("inventory consulted on non-xwing host")

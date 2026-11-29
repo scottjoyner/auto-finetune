@@ -21,6 +21,18 @@ from src import training_admission as admission
 # Leave enough headroom for the base weights, PEFT buffers and a save to disk.
 MIN_MERGE_AVAILABLE_KIB = 6 * 1024 * 1024
 
+# Bases known to ship custom modeling code. Without trust_remote_code these
+# raise and prompt "Do you wish to run the custom code? [y/N]" on stdin, which
+# hangs the unattended merge hook. Every other base loads with remote code
+# disabled; add a marker here only after verifying it needs custom code.
+CUSTOM_CODE_BASE_MARKERS = ("k2-horizon", "k2_horizon", "minicpm5")
+
+
+def needs_remote_code(base_model: str) -> bool:
+    """True only for bases that are known to require custom modeling code."""
+    name = (base_model or "").lower()
+    return any(marker in name for marker in CUSTOM_CODE_BASE_MARKERS)
+
 
 class MergePreflightError(RuntimeError):
     """Host cannot safely hold the merge; raised before any model import/load."""
@@ -47,7 +59,16 @@ def preflight_merge() -> None:
             "model in bf16 (free RAM or unload other jobs before merging)"
         )
 
-    if socket.gethostname().lower().split(".")[0] != "xwing":
+    try:
+        host = socket.gethostname()
+    except OSError as exc:
+        # Unknown identity cannot be verified as a non-xwing host, so fail
+        # closed instead of skipping the resident-inventory check.
+        raise MergePreflightError(
+            f"[merge] refused: cannot determine host identity ({exc}); "
+            "cannot verify resident inference before loading the base model"
+        ) from exc
+    if host.lower().split(".")[0] != "xwing":
         return
 
     try:
@@ -91,6 +112,9 @@ def merge_adapter(
     _lfm3 = is_lfm3_model(base_model)
     if _lfm3:
         patch_transformers_for_lfm3()
+    # LFM3 ships custom modeling code too; the other known families are listed
+    # in CUSTOM_CODE_BASE_MARKERS. Everything else fails closed (no remote code).
+    _trust = _lfm3 or needs_remote_code(base_model)
 
     os.makedirs(out_dir, exist_ok=True)
     dtype = torch.bfloat16 if rocm else torch.float16
@@ -102,11 +126,11 @@ def merge_adapter(
     base = AutoModelForCausalLM.from_pretrained(
         base_model, torch_dtype=dtype, attn_implementation="sdpa",
         device_map="auto" if _lfm3 else None,
-        trust_remote_code=_lfm3 or True,
+        trust_remote_code=_trust,
     )
     model = PeftModel.from_pretrained(base, adapter_path)
     model = model.merge_and_unload()
-    tok = AutoTokenizer.from_pretrained(base_model, trust_remote_code=_lfm3 or True)
+    tok = AutoTokenizer.from_pretrained(base_model, trust_remote_code=_trust)
 
     model.save_pretrained(out_dir)
     tok.save_pretrained(out_dir)
