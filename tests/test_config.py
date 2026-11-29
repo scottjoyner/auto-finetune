@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 
+import src.config
+
 from src.config import Config, _deep_merge, load, project_root
 
 
@@ -73,7 +75,12 @@ def test_ensure_dirs(tmp_path):
 def test_project_root_is_parent_of_src():
     root = project_root()
     assert os.path.isdir(os.path.join(root, "src"))
-    assert os.path.basename(root) == "auto-finetune"
+    # The checkout directory may be renamed (worktrees, parallel slices), so
+    # pin the invariant structurally: root must be the parent of the `src`
+    # package actually imported here, and carry the repo's marker files.
+    assert os.path.dirname(os.path.abspath(src.config.__file__)) == os.path.join(root, "src")
+    assert os.path.isfile(os.path.join(root, "config.yaml"))
+    assert os.path.isfile(os.path.join(root, "pyproject.toml"))
 
 
 from src.config import Config
