@@ -217,6 +217,18 @@ def test_is_miopen_error_is_case_insensitive():
     assert _is_miopen_error(RuntimeError("NO SUITABLE ALGORITHM")) is True
 
 
+@pytest.mark.parametrize("exc_type,msg,expected", [
+    (RuntimeError, "  MIOpen  ", True),              # outer whitespace: substring still matches
+    (RuntimeError, "no suitable algorithm\n", True),  # trailing newline: substring still matches
+    (RuntimeError, "no  suitable algorithm", False),  # doubled inner space: no ws normalization
+    (RuntimeError, "", False),                        # empty message
+    (ValueError, "miopen down", True),                # any Exception type, not just RuntimeError
+    (ValueError, "plain failure", False),             # non-miopen ValueError still False
+])
+def test_is_miopen_error_whitespace_and_exception_type(exc_type, msg, expected):
+    assert _is_miopen_error(exc_type(msg)) is expected
+
+
 # --- probing and install ---------------------------------------------------
 
 def test_probe_reports_false_on_exception(monkeypatch):
