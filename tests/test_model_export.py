@@ -152,3 +152,125 @@ def test_main_merged_mocked(tmp_path):
 def test_main_missing_required_args():
     with pytest.raises(SystemExit):
         main([])
+
+
+# --- LFM3 device_map selection (mocked) -------------------------------------
+#
+# ``export_merged`` and ``export_onnx`` use ``device_map="auto"`` for LFM3
+# models (which need accelerate dispatch for their hybrid layers) and
+# ``device_map="cpu"`` otherwise. Pin that decision here without loading real
+# weights, touching a GPU, or letting the transformers monkey-patches leak.
+
+LFM3_BASE = "local/LFM3-1.7B"
+
+
+def test_export_merged_lfm3_uses_auto_device_map(tmp_path):
+    out = str(tmp_path / "merged")
+    with patch("transformers.AutoModelForCausalLM") as am, \
+         patch("transformers.AutoTokenizer") as at, \
+         patch("peft.PeftModel") as pm, \
+         patch("src.model_export.is_lfm3_model", return_value=True) as is_lfm3, \
+         patch("src.model_export.patch_transformers_for_lfm3") as patch_fn, \
+         patch("src.model_export.load_lfm3_chat_template") as template_fn:
+        merged_mock = MagicMock()
+        pm.from_pretrained.return_value = merged_mock
+        merged_mock.merge_and_unload.return_value = merged_mock
+        at.from_pretrained.return_value = MagicMock()
+
+        result = export_merged(str(tmp_path / "ckpt"), out, base_model=LFM3_BASE)
+
+    assert result.success is True
+    assert result.error is None
+    is_lfm3.assert_called_once_with(LFM3_BASE)
+    patch_fn.assert_called_once_with()
+    template_fn.assert_called_once()
+    kwargs = am.from_pretrained.call_args.kwargs
+    assert kwargs["device_map"] == "auto"
+    assert kwargs["trust_remote_code"] is True
+    assert at.from_pretrained.call_args.kwargs["trust_remote_code"] is True
+
+
+def test_export_merged_non_lfm3_uses_cpu_device_map(tmp_path):
+    out = str(tmp_path / "merged")
+    with patch("transformers.AutoModelForCausalLM") as am, \
+         patch("transformers.AutoTokenizer") as at, \
+         patch("peft.PeftModel") as pm, \
+         patch("src.model_export.is_lfm3_model", return_value=False) as is_lfm3, \
+         patch("src.model_export.patch_transformers_for_lfm3") as patch_fn, \
+         patch("src.model_export.load_lfm3_chat_template") as template_fn:
+        merged_mock = MagicMock()
+        pm.from_pretrained.return_value = merged_mock
+        merged_mock.merge_and_unload.return_value = merged_mock
+        at.from_pretrained.return_value = MagicMock()
+
+        result = export_merged(str(tmp_path / "ckpt"), out)
+
+    assert result.success is True
+    assert result.error is None
+    is_lfm3.assert_called_once_with("Qwen/Qwen2.5-0.5B-Instruct")
+    patch_fn.assert_not_called()
+    template_fn.assert_not_called()
+    kwargs = am.from_pretrained.call_args.kwargs
+    assert kwargs["device_map"] == "cpu"
+    assert kwargs["trust_remote_code"] is False
+    assert at.from_pretrained.call_args.kwargs["trust_remote_code"] is False
+
+
+def test_export_onnx_lfm3_uses_auto_device_map(tmp_path):
+    out = str(tmp_path / "onnx")
+    with patch("transformers.AutoModelForCausalLM") as am, \
+         patch("transformers.AutoTokenizer") as at, \
+         patch("peft.PeftModel") as pm, \
+         patch("torch.onnx.export") as onnx_export, \
+         patch("src.model_export.is_lfm3_model", return_value=True) as is_lfm3, \
+         patch("src.model_export.patch_transformers_for_lfm3") as patch_fn, \
+         patch("src.model_export.load_lfm3_chat_template") as template_fn:
+        merged_mock = MagicMock()
+        pm.from_pretrained.return_value = merged_mock
+        merged_mock.merge_and_unload.return_value = merged_mock
+        tok_mock = MagicMock()
+        tok_mock.return_value = {"input_ids": MagicMock()}
+        at.from_pretrained.return_value = tok_mock
+
+        result = export_onnx(str(tmp_path / "ckpt"), out, base_model=LFM3_BASE)
+
+    assert result.success is True
+    assert result.error is None
+    is_lfm3.assert_called_once_with(LFM3_BASE)
+    patch_fn.assert_called_once_with()
+    template_fn.assert_called_once()
+    onnx_export.assert_called_once()
+    kwargs = am.from_pretrained.call_args.kwargs
+    assert kwargs["device_map"] == "auto"
+    assert kwargs["trust_remote_code"] is True
+    assert at.from_pretrained.call_args.kwargs["trust_remote_code"] is True
+
+
+def test_export_onnx_non_lfm3_uses_cpu_device_map(tmp_path):
+    out = str(tmp_path / "onnx")
+    with patch("transformers.AutoModelForCausalLM") as am, \
+         patch("transformers.AutoTokenizer") as at, \
+         patch("peft.PeftModel") as pm, \
+         patch("torch.onnx.export") as onnx_export, \
+         patch("src.model_export.is_lfm3_model", return_value=False) as is_lfm3, \
+         patch("src.model_export.patch_transformers_for_lfm3") as patch_fn, \
+         patch("src.model_export.load_lfm3_chat_template") as template_fn:
+        merged_mock = MagicMock()
+        pm.from_pretrained.return_value = merged_mock
+        merged_mock.merge_and_unload.return_value = merged_mock
+        tok_mock = MagicMock()
+        tok_mock.return_value = {"input_ids": MagicMock()}
+        at.from_pretrained.return_value = tok_mock
+
+        result = export_onnx(str(tmp_path / "ckpt"), out)
+
+    assert result.success is True
+    assert result.error is None
+    is_lfm3.assert_called_once_with("Qwen/Qwen2.5-0.5B-Instruct")
+    patch_fn.assert_not_called()
+    template_fn.assert_not_called()
+    onnx_export.assert_called_once()
+    kwargs = am.from_pretrained.call_args.kwargs
+    assert kwargs["device_map"] == "cpu"
+    assert kwargs["trust_remote_code"] is False
+    assert at.from_pretrained.call_args.kwargs["trust_remote_code"] is False
