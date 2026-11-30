@@ -1,6 +1,7 @@
 """Tests for src.config."""
 from __future__ import annotations
 
+import importlib.util
 import os
 
 from src.config import Config, _deep_merge, load, project_root
@@ -73,7 +74,14 @@ def test_ensure_dirs(tmp_path):
 def test_project_root_is_parent_of_src():
     root = project_root()
     assert os.path.isdir(os.path.join(root, "src"))
-    assert os.path.basename(root) == "auto-finetune"
+    assert os.path.isfile(os.path.join(root, "src", "__init__.py"))
+    # A checkout may be a git worktree with an arbitrary directory name, so
+    # the basename is not part of the contract; import identity is.
+    spec = importlib.util.find_spec("src.config")
+    assert spec is not None and spec.origin
+    assert os.path.realpath(spec.origin) == os.path.realpath(
+        os.path.join(root, "src", "config.py")
+    )
 
 
 from src.config import Config
