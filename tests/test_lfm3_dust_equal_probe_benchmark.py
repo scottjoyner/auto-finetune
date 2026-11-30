@@ -50,3 +50,38 @@ def test_random_and_neural_rank_do_not_consume_any_new_gain_labels():
         choose(25,[0.]*7)
     with pytest.raises(ValueError):
         choose(25,[float("nan")]+[0.]*7)
+
+
+def test_equal_probe_selection_tie_break_is_deterministic_from_injected_forecasts():
+    """Both selectors commit to one index using only pre-probe information.
+
+    The neural rule is a pure function of the injected forecast vector: a tie
+    at the maximum must resolve to the lowest candidate index rather than by
+    iteration or hash order, so re-expressing the same tie cannot change it.
+    The random comparator is seed-only and must ignore the forecast vector.
+    Neither consults any post-probe gain label.
+    """
+    for seed in SEEDS:
+        # A fully flat vector ties every index -> lowest wins.
+        assert choose(seed,[.5]*8)["neural_one_probe"]==0
+        # The maximum is shared only by indices 5 and 6 -> lowest (5) wins.
+        tied=[-1.,-1.,-1.,-1.,-1.,.75,.75,-1.]
+        assert choose(seed,tied)["neural_one_probe"]==5
+        # Swapping the tied values within the block is the same tie; the
+        # selected index must not depend on which tied slot held which value.
+        assert choose(seed,[.75 if i in (5,6) else -1. for i in range(8)])[
+            "neural_one_probe"]==5
+        # A large but still sub-maximal entry never changes the choice.
+        below=list(tied)
+        below[0]=.74
+        assert choose(seed,below)["neural_one_probe"]==5
+        # A genuine unique maximum at the last index is selected.
+        assert choose(seed,[0.]*7+[.9])["neural_one_probe"]==7
+
+    for seed in SEEDS:
+        # The random index is fixed by the seed regardless of the injected
+        # forecasts, proving the control does not peek at neural predictions.
+        baseline=choose(seed,[0.]*8)["random_one_probe"]
+        assert baseline==choose(seed,list(range(8)))["random_one_probe"]
+        assert baseline==choose(seed,[-float(i) for i in range(8)])["random_one_probe"]
+        assert 0<=baseline<8
