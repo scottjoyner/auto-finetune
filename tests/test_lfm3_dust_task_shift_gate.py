@@ -5,7 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from src.lfm3_dust_task_shift_gate import FrozenTaskShiftGate
+from src.lfm3_dust_task_shift_gate import (
+    CALIBRATION_START_EPISODE,FrozenTaskShiftGate,
+)
 from src.lfm3_dust_task_shift_probe import NEW_SEEDS,curriculum,directions,task_hash
 
 ROOT=Path(__file__).resolve().parents[1]/"research/evidence/lfm3-dust-text-transfer-20261029"
@@ -81,3 +83,45 @@ def test_malformed_attention_context_and_candidate_cannot_authorize():
         gate.evaluate([1.,0.,0.,0.],float("nan"),candidate_index=1)
     with pytest.raises(ValueError):
         gate.evaluate([1.,0.,0.,0.],.1,candidate_index=8)
+
+
+def test_in_envelope_admission_is_gated_by_data_driven_train_only_skill():
+    """Injected calibration gains, not context novelty, control the skill branch.
+
+    NO-DATA vs zero: if every train-only gain label is exactly zero there is
+    no signal to beat, so even a training-envelope context must fail closed.
+    The positive control proves the same branch is genuinely data-driven and
+    not a permanent abstention.
+    """
+    raw=source(10)
+    ctx=raw["events"][2]["context"]  # train split -> in distribution
+
+    no_signal=copy.deepcopy(raw)
+    for row in no_signal["events"][CALIBRATION_START_EPISODE:12]:
+        for candidate in row["signed_directions"]:
+            candidate["measured_gain"]=0.0
+    gate=FrozenTaskShiftGate(source=no_signal)
+    assert gate.zero_mse==0.0
+    assert gate.verified_skill is False
+    signal=gate.evaluate(ctx,0.5,candidate_index=0)
+    assert signal["in_training_context_envelope"] is True
+    assert signal["historical_train_head_beats_zero_by_5pct"] is False
+    assert signal["abstained"] is True
+    assert signal["abstention_reason"]=="insufficient_train_only_gain_prediction_skill"
+    assert signal["guarded_head_prediction"]==0.0
+    assert signal["model_update_permitted"] is False
+    assert signal["optimizer_switch_permitted"] is False
+    assert signal["weight_promotion_permitted"] is False
+
+    perfect=copy.deepcopy(raw)
+    for row in perfect["events"][CALIBRATION_START_EPISODE:12]:
+        for candidate in row["signed_directions"]:
+            candidate["measured_gain"]=0.01
+            candidate["predictions"]["neural"]=0.01
+    skilled=FrozenTaskShiftGate(source=perfect)
+    assert skilled.zero_mse>0
+    assert skilled.verified_skill is True
+    admitted=skilled.evaluate(ctx,0.5,candidate_index=0)
+    assert admitted["in_training_context_envelope"] is True
+    assert admitted["abstained"] is False
+    assert admitted["guarded_head_prediction"]==0.5
