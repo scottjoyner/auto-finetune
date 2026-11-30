@@ -54,3 +54,35 @@ def test_strict_bounded_probe_admission():
     ):
         with pytest.raises(ValueError):
             validate(**kwargs)
+
+
+def test_cold_start_abstention_is_distinct_from_a_measured_zero_gain():
+    """NO-DATA must not be confused with a measured zero-gain prediction.
+
+    With no visible train-only history the predictor returns a numeric 0.0
+    placeholder. Downstream code must rely on the status/evidence pair, never
+    the bare float, to decide whether to abstain. A real historical prediction
+    that also evaluates to 0.0 is evidence-bearing and must remain separable.
+    This is pure injected data: no model, forward pass or weight is involved.
+    """
+    head = DirectionAttentionHead()
+    cold = head.predict(PLUS, episode=0)
+    assert cold == {
+        "predicted_gain": 0.0,
+        "evidence": 0,
+        "status": "cold_start_uninformative",
+    }
+
+    # Inject one train-only outcome whose gain is exactly zero. Queried along
+    # the same direction it predicts 0.0 too, but now with real evidence.
+    head.observe(PLUS, 0.0, episode=0)
+    measured = head.predict(PLUS, episode=1)
+    assert measured["predicted_gain"] == 0.0
+    assert measured["status"] == "historical_training_probe_attention"
+    assert measured["evidence"] == 1
+
+    # Identical gain, different epistemic meaning: the status/evidence pair,
+    # not the float, is the abstention signal.
+    assert cold["predicted_gain"] == measured["predicted_gain"] == 0.0
+    assert cold["status"] != measured["status"]
+    assert cold["evidence"] < measured["evidence"]
