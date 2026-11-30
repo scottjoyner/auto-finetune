@@ -59,3 +59,35 @@ def test_optin_new_policy_remains_bounded():
     validate(seed=1, steps=3, draws=2, policy="activation_attended")
     with pytest.raises(ValueError):
         validate(seed=1, steps=10, draws=2, policy="activation_attended")
+
+
+def test_cold_start_no_data_zero_is_distinct_from_evidence_backed_zero():
+    """A zero predicted_gain is not, by itself, an abstention signal.
+
+    With no visible train probes the head must abstain: `predicted_gain == 0.0`
+    is uninformative and is flagged (`evidence == 0`, `status == cold_start`).
+    Injected symmetric train-only probes can also make the attention-weighted
+    estimate land on exactly 0.0, but that zero is evidence-backed and must
+    carry a different status. Conflating the two would let an uninformative
+    predictor masquerade as a calibrated zero. No model or forward pass is
+    involved; all data below is injected in-memory.
+    """
+    head = ActivationDirectionHead()
+    cold = head.predict(D, C1, episode=0)
+    assert cold["predicted_gain"] == 0.0
+    assert cold["evidence"] == 0
+    assert cold["head_disagreement"] == 0.0
+    assert cold["status"] == "cold_start"
+
+    # Inject two measured train probes with cancelling gains. Identical
+    # direction/context and equal logits give equal attention weights, so both
+    # heads return the plain mean (+0.5 + -0.5) / 2 == 0.0.
+    head.observe(D, C1, +0.5, episode=0, measured=True)
+    head.observe(D, C1, -0.5, episode=0, measured=True)
+    zero = head.predict(D, C1, episode=1)
+    assert zero["predicted_gain"] == pytest.approx(0.0)
+    assert zero["evidence"] == 2
+    assert zero["status"] == "prior_train_probe_two_head_attention"
+    # Same numeric prediction, different epistemic meaning: must be distinct.
+    assert cold["status"] != zero["status"]
+    assert cold["evidence"] != zero["evidence"]
