@@ -1,6 +1,6 @@
 # Coverage gate notes:
 # - The modules omitted below are operator-only or external-service paths
-#   (remote deploy scripts, Neo4j CDC consumer, realtime/scheduled pipeline
+#   (remote deploy scripts, Neo4j CDC consumer, realtime pipeline
 #   orchestration, and the registry/feedback/alerting subsystems). They have
 #   no offline tests and cannot be exercised on a hosted CI runner, so they
 #   made the gate a permanent failure (56%). They are excluded from the
@@ -27,7 +27,6 @@ omit =
     src/neo4j_cdc.py
     src/pipeline_health.py
     src/realtime_pipeline.py
-    src/scheduled_retrain.py
     src/self_evolution.py
 
 [report]

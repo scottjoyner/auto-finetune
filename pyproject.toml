@@ -11,11 +11,12 @@ requires-python = ">=3.10"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # Ratchet, not aspiration. Operator-only and external-service modules (remote
-# deploy scripts, Neo4j CDC, realtime/scheduled orchestration, registry,
-# feedback and alerting) have no offline tests and were dragging the gate down
-# to 56%; they are omitted in .coveragerc / [tool.coverage.run] rather than
-# silently ignored. 67% is the measured floor of the remaining surface
-# (~67.6%) with a small margin: any regression is still caught immediately.
+# deploy scripts, Neo4j CDC, realtime orchestration, registry, feedback and
+# alerting) have no offline tests and were dragging the gate down to 56%; they
+# are omitted in .coveragerc / [tool.coverage.run] rather than silently
+# ignored. scheduled_retrain.py is no longer omitted: its CLI and orchestrator
+# are covered by hermetic doubles. 67% is the measured floor of the remaining
+# surface with a small margin: any regression is still caught immediately.
 # Raise it as coverage improves; add real tests before un-omitting a module.
 # cli.py (49%) and scheduler.py's main() are the largest remaining gaps.
 addopts = "-q --cov=src --cov-report=term-missing --cov-fail-under=67"
@@ -47,7 +48,6 @@ omit = [
     "src/neo4j_cdc.py",
     "src/pipeline_health.py",
     "src/realtime_pipeline.py",
-    "src/scheduled_retrain.py",
     "src/self_evolution.py",
 ]
 
