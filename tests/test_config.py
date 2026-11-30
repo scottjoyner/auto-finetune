@@ -73,7 +73,9 @@ def test_ensure_dirs(tmp_path):
 def test_project_root_is_parent_of_src():
     root = project_root()
     assert os.path.isdir(os.path.join(root, "src"))
-    assert os.path.basename(root) == "auto-finetune"
+    # Worktrees and CI checkouts legitimately use directory names other than
+    # "auto-finetune"; pin the repo marker instead of the checkout's basename.
+    assert os.path.isfile(os.path.join(root, "pyproject.toml"))
 
 
 from src.config import Config
