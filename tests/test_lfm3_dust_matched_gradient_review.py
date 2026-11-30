@@ -70,3 +70,23 @@ def test_forged_dust_forward_count_or_name_cannot_pass_three_way_review():
     changed["selected_adapter_names"]=[x.replace("v_proj","q_proj")
                                        for x in changed["selected_adapter_names"]]
     assert matched_pair(a,m,changed)["status"]=="blocked"
+
+
+def test_three_way_abstains_on_no_data_in_any_arm():
+    """NO-DATA in any arm must force an abstention, never a three-way verdict.
+
+    Hermetic: inject missing/empty sources; no model, GPU, network or CI needed.
+    The verdict keys are only present on a successful matched review, so an
+    abstention must not leak per-arm scores or any promotion/trial authority.
+    """
+    a,m,d=inputs(2)
+    no_data_arms=(
+        (None,m,d), (a,None,d), (a,m,None),
+        ({},m,d), (a,{},d), (a,m,{}),
+    )
+    for arms in no_data_arms:
+        result=matched_pair(*arms)
+        assert result["status"]=="blocked", result
+        assert result["trial_authorized"] is False
+        assert result["weight_promotion_permitted"] is False
+        assert not {"adamw","muon","dust","optimizer_superiority_proven"} & result.keys()
