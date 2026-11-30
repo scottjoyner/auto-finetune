@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import time
 from pathlib import Path
 from typing import Optional
@@ -204,3 +205,81 @@ def filter_healthy(models: list[dict],
         if base and probe_health(base, timeout):
             healthy.append(m)
     return healthy
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    """Read-only CLI for inspecting the lan fleet-router endpoint file.
+
+    Subcommands:
+      list    - print candidate (node, base_url, model) rows
+      pick    - print one large-reference model (optionally matched by hint)
+      health  - probe a single base_url (network access, opt-in)
+
+    The CLI never writes files, loads models, or reads credentials. Every
+    subcommand takes an explicit --endpoints path so it is hermetic in tests.
+    """
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        prog="fleet", description="Read-only lan fleet-router helper")
+    sub = parser.add_subparsers(dest="command")
+
+    list_p = sub.add_parser("list", help="list candidate models")
+    list_p.add_argument("--endpoints", default=DEFAULT_ENDPOINTS,
+                        help="path to endpoints.json")
+    list_p.add_argument("--all", action="store_true",
+                        help="include models that are not large references")
+    list_p.add_argument("--healthy", action="store_true",
+                        help="probe endpoints and keep only healthy ones")
+    list_p.add_argument("--timeout", type=float, default=_PROBE_TIMEOUT,
+                        help="health probe timeout in seconds")
+    list_p.add_argument("--json", action="store_true", help="emit JSON")
+
+    pick_p = sub.add_parser("pick", help="pick one large-reference model")
+    pick_p.add_argument("--hint", default=None, help="case-insensitive name filter")
+    pick_p.add_argument("--endpoints", default=DEFAULT_ENDPOINTS,
+                        help="path to endpoints.json")
+    pick_p.add_argument("--json", action="store_true", help="emit JSON")
+
+    health_p = sub.add_parser("health", help="probe one endpoint's /v1/models")
+    health_p.add_argument("base_url")
+    health_p.add_argument("--timeout", type=float, default=_PROBE_TIMEOUT,
+                          help="probe timeout in seconds")
+
+    args = parser.parse_args(argv)
+
+    if args.command is None:
+        parser.print_help()
+        return 2
+
+    if args.command == "list":
+        rows = list_models(args.endpoints, only_large=not args.all)
+        if args.healthy:
+            rows = filter_healthy(rows, args.timeout)
+        if args.json:
+            print(json.dumps(rows, indent=2, sort_keys=True))
+        else:
+            for row in rows:
+                print(f"{row['node']}\t{row['base_url']}\t{row['model']}")
+        return 0
+
+    if args.command == "pick":
+        picked = pick_model(args.hint, args.endpoints)
+        if picked is None:
+            if args.json:
+                print("null")
+            return 1
+        if args.json:
+            print(json.dumps(picked, indent=2, sort_keys=True))
+        else:
+            print(picked["model"])
+        return 0
+
+    # args.command == "health"
+    ok = probe_health(args.base_url, args.timeout)
+    print("healthy" if ok else "unhealthy")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
