@@ -62,3 +62,59 @@ def test_short_curriculum_is_not_a_single_task_family():
         early = [row["family"] for row in dataset(seed)["train"][:10]]
         assert set(early) == set(FAMILIES)
         assert early != sorted(early)
+
+
+def test_evaluate_choice_tie_break_is_strict_with_injected_scores(monkeypatch):
+    """Untested probe invariant: a tie is NOT a correct choice.
+
+    `_evaluate` scores an item correct only when the correct-answer logprob is
+    strictly greater than the foil's; an exact tie deterministically goes to
+    the foil (incorrect). Here the logprobs are injected through a stubbed
+    `_choice_logprob`, so this is hermetic: no tokenizer/model is loaded and
+    no inference or training runs. Injected margins are exact powers of two
+    so the strict boundary is checked without float noise.
+    """
+    import src.lfm3_lora_text_task_probe as probe
+
+    eps = 2.0 ** -20
+    # family, prompt, answer, foil, injected correct-answer score, foil score
+    fixtures = [
+        ("parity", "tie", "yes", "no", 1.0, 1.0),
+        ("parity", "above", "yes", "no", 1.0 + eps, 1.0),
+        ("greater", "below", "yes", "no", 1.0 - eps, 1.0),
+        ("sum", "win", "7", "8", 2.0, 0.5),
+    ]
+    injected = {}
+    rows = []
+    for family, prompt, answer, foil, good, bad in fixtures:
+        injected[(prompt, answer)] = good
+        injected[(prompt, foil)] = bad
+        rows.append({"family": family, "prompt": prompt,
+                     "answer": answer, "foil": foil})
+
+    calls = []
+
+    def fake_choice_logprob(_torch, _model, _tokenizer, prompt, candidate):
+        calls.append((prompt, candidate))
+        return injected[(prompt, candidate)]
+
+    monkeypatch.setattr(probe, "_choice_logprob", fake_choice_logprob)
+
+    class StubModel:
+        def eval(self):
+            return self
+
+    result = probe._evaluate(None, StubModel(), None, rows)
+
+    assert result["total"] == 4
+    assert result["correct"] == 2  # exact tie and "below" are incorrect
+    assert result["families"] == {
+        "parity": {"correct": 1, "total": 2},
+        "greater": {"correct": 0, "total": 1},
+        "sum": {"correct": 1, "total": 1},
+    }
+    # margins: 0 + eps + (-eps) + 1.5 == 1.5, averaged over 4 rows
+    assert result["mean_correct_minus_foil_logprob"] == pytest.approx(0.375)
+    # Each item is scored exactly twice (answer, then foil); no extra model work.
+    assert calls == [(r["prompt"], c) for r in rows
+                     for c in (r["answer"], r["foil"])]
