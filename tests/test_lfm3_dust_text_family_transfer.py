@@ -2,7 +2,7 @@
 import math
 import pytest
 from src.lfm3_dust_text_family_curriculum import (
-    SEEDS,TRAIN_EPISODES,TRANSFER_EPISODES,curriculum,manifest,
+    SEEDS,TRAIN_EPISODES,TRANSFER_EPISODES,curriculum,manifest,_one,
 )
 from src.lfm3_dust_text_family_transfer_probe import validate,score_transfer,POLICIES
 from src.lfm3_dust_trainable_attention import ForwardOnlyNeuralAttentionHead
@@ -65,3 +65,44 @@ def test_cold_neural_head_can_forecast_without_test_feedback():
     c=(1.,0.,0.,0.)
     assert h.predict(d,c,episode=12)["historical_keys"]==0
     assert h.parameter_sha256==ForwardOnlyNeuralAttentionHead(seed=10).parameter_sha256
+
+
+def test_injected_word_token_mapping_is_stable_and_fail_closed():
+    """Hermetic contract for the frozen family mapping (no model runs).
+
+    The extraction->uppercase transfer hinges on one encoding invariant: the
+    same ordered (first,last) pair is routed across families under a shared
+    identity suffix, every answer/foil is a single leading-space token, the
+    uppercase target is derived from the FIRST (extraction) word, and an
+    unregistered family fails closed.
+    """
+    for first,last in (("delta","ember"),("zephyr","acorn"),("marble","frost")):
+        fw=_one("first_word",first,last)
+        lw=_one("last_word",first,last)
+        up=_one("uppercase",first,last)
+
+        # Shared identity: only the family segment differs across the mapping.
+        assert fw["input_key"]==f"first_word|{first}|{last}"
+        assert lw["input_key"]==f"last_word|{first}|{last}"
+        assert up["input_key"]==f"uppercase|{first}|{last}"
+        assert len({r["input_key"].split("|",1)[1] for r in (fw,lw,up)})==1
+
+        # Token boundary: one leading space, no other whitespace, one marker.
+        for row in (fw,lw,up):
+            assert row["prompt"].count("\nAnswer:")==1
+            assert row["prompt"].endswith("\nAnswer:")
+            for field in ("answer","foil"):
+                tok=row[field]
+                assert tok.startswith(" ") and not tok.startswith("  ")
+                assert tok[1:] and tok[1:]==tok.strip()
+                assert tok!=tok.strip()
+
+        # Target/foil mapping across the family transfer.
+        assert (fw["answer"],fw["foil"])==(" "+first," "+last)
+        assert (lw["answer"],lw["foil"])==(" "+last," "+first)
+        assert (up["answer"],up["foil"])==(" "+first.upper()," "+first)
+        assert up["answer"]!=up["foil"]
+        assert up["answer"]==fw["answer"].upper()
+
+    with pytest.raises(ValueError,match="unknown_task_family"):
+        _one("uppercase_last","delta","ember")
