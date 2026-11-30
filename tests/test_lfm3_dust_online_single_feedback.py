@@ -97,3 +97,30 @@ def test_task_family_disjointness_and_equal_probes_from_new_seeds(seed):
         assert policy_choice(seed,ep,[0.]*8,[0.]*8)==policy_choice(seed,ep,[0.]*8,[0.]*8)
     with pytest.raises(ValueError):
         candidates(seed,15)
+
+
+@pytest.mark.parametrize("gain",(100.0001,-100.0001,101,-101))
+def test_out_of_range_single_feedback_fails_closed_without_pending_probe(gain):
+    """A rejected one-gain observation must leave no phantom probe to apply.
+
+    Bounds the feedback update boundary: |gain|>100 is refused, and the later
+    adaptive prepare() consumes NO DATA rather than silently applying it.
+    Uses only the reconstructed local fixture head -- no model run.
+    """
+    ctrl,source=new_controller()
+    context=source["events"][0]["context"]
+    direction=[1.]+[0.]*7
+    sha=ctrl.head.parameter_sha256
+    history=len(ctrl.head.history)
+    with pytest.raises(ValueError):
+        ctrl.observe(direction,context,gain,episode=12)
+    assert ctrl.pending is None
+    assert (ctrl.last_prepared,ctrl.last_observed)==(11,11)
+    assert len(ctrl.head.history)==history
+    assert ctrl.head.parameter_sha256==sha
+    prepared=ctrl.prepare(episode=12,adaptive=True)
+    assert prepared["previous_train_probes_consumed"]==0
+    assert (prepared["head_only_objective_forwards"],
+            prepared["head_only_accepted_updates"])==(0,0)
+    assert prepared["head_sha_before"]==prepared["head_sha_after"]==sha
+    assert prepared["model_weight_promotion_permitted"] is False
