@@ -67,8 +67,13 @@ def test_neural_seed_cohort_is_exactly_registered():
         validate(seed=seed,episodes=12,candidates=4,sigma=.05)
         with pytest.raises(ValueError):
             validate(seed=seed,episodes=8,candidates=4,sigma=.05)
-    with pytest.raises(ValueError):
-        ForwardOnlyNeuralAttentionHead(seed=10)
+    for seed in (10,11,12):
+        assert len(ForwardOnlyNeuralAttentionHead(seed=seed).params)==195
+        with pytest.raises(ValueError):
+            validate(seed=seed,episodes=12,candidates=4,sigma=.05)
+    for seed in (6,13,True):
+        with pytest.raises(ValueError):
+            ForwardOnlyNeuralAttentionHead(seed=seed)
 
 
 def test_no_direct_adapter_update_api_or_torch_dependency():
