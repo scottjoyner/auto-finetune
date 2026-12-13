@@ -119,6 +119,8 @@ def _train_unsloth(cfg: Config, data: list[dict],
     from datasets import Dataset
 
     t = cfg.get("train", default={})
+    if is_lfm3_model(os.environ.get("TRAIN_MODEL_NAME") or t.get("model_name", "")):
+        raise TrainError("LFM3 requires the verified PEFT pretrained loader")
     model, tokenizer = FastLanguageModel.from_pretrained(
         model_name=t.get("model_name", "unsloth/Qwen3-8B-Instruct"),
         max_seq_length=t.get("max_seq_length", 8192),
@@ -184,17 +186,37 @@ def _train_peft(cfg: Config, data: list[dict],
         load_4bit = env_lb.strip().lower() not in {"0", "false", "off", "no"}
     load_8bit = t.get("load_in_8bit", False)
     grad_ckpt = t.get("gradient_checkpointing", False)
+    lfm3_dir = None
+    if is_lfm3_model(model_name):
+        from src.lfm3_pretrained_guard import (
+            LFM3CheckpointError, verify_official_lfm3_snapshot,
+        )
+        if load_4bit or load_8bit:
+            raise TrainError("LFM3 direct pretrained loader cannot claim 4/8-bit quantization")
+        try:
+            lfm3_dir = verify_official_lfm3_snapshot(
+                model_name if os.path.isdir(model_name) else LFM3_MODEL_LOCAL_PATH
+            )
+        except LFM3CheckpointError as exc:
+            raise TrainError(f"LFM3 checkpoint verification failed: {exc}") from exc
 
     # Load tokenizer; LFM3 uses TokenizersBackend which needs special handling
     try:
-        tokenizer = AutoTokenizer.from_pretrained(
-            model_name, trust_remote_code=True
-        )
+        if lfm3_dir:
+            tokenizer = AutoTokenizer.from_pretrained(
+                lfm3_dir, trust_remote_code=True, local_files_only=True
+            )
+        else:
+            tokenizer = AutoTokenizer.from_pretrained(
+                model_name, trust_remote_code=True
+            )
     except (ValueError, OSError):
         # Fall back to PreTrainedTokenizerFast with tokenizer.json
         from transformers import PreTrainedTokenizerFast
-        tok_path = model_name
+        tok_path = lfm3_dir or model_name
         if not os.path.exists(os.path.join(tok_path, "tokenizer.json")):
+            if lfm3_dir:
+                raise TrainError("Verified LFM3 tokenizer file missing")
             from huggingface_hub import hf_hub_download
             tok_path = hf_hub_download(model_name, "tokenizer.json")
         tok_dir = os.path.dirname(tok_path) if os.path.isfile(tok_path) else tok_path
@@ -204,7 +226,7 @@ def _train_peft(cfg: Config, data: list[dict],
             eos_token="\u6620",  # LFM3 EOS token
             pad_token="<|pad|>",
         )
-    tokenizer = _load_lfm3_tokenizer(tokenizer, model_name)
+    tokenizer = _load_lfm3_tokenizer(tokenizer, lfm3_dir or model_name)
 
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
@@ -225,17 +247,16 @@ def _train_peft(cfg: Config, data: list[dict],
         )
 
     # Load model with LFM3 support (transformers patches applied in train.main())
-    if is_lfm3_model(model_name):
-        # LFM3 is a hybrid (conv + attention) architecture shipped as
-        # trust_remote_code. Load it through AutoModel so transformers handles
-        # the dynamic module package instead of importing files by hand.
-        model_dir = model_name if os.path.isdir(model_name) else LFM3_MODEL_LOCAL_PATH
-        model = AutoModelForCausalLM.from_pretrained(
-            model_dir,
-            trust_remote_code=True,
-            torch_dtype=torch.bfloat16,
-            device_map="auto",
-        )
+    if lfm3_dir:
+        from transformers import AutoConfig
+        from src.lfm3_pretrained_guard import LFM3CheckpointError, load_pretrained_lfm3
+        try:
+            model = load_pretrained_lfm3(
+                lfm3_dir, AutoConfig, AutoModelForCausalLM,
+                torch.bfloat16, device_map="auto",
+            )
+        except LFM3CheckpointError as exc:
+            raise TrainError(f"LFM3 pretrained loading failed: {exc}") from exc
     elif load_4bit or load_8bit:
         model = AutoModelForCausalLM.from_pretrained(
             model_name,
@@ -526,6 +547,8 @@ def main(cfg: Config, dry_run: bool = False, source: str | None = None, label: s
             print(f"[train] dry-run tokenizer check failed: {e}")
         return 0
 
+    if backend == "unsloth" and is_lfm3_model(model_name):
+        return _train_peft(cfg, data, tokenized_ds=tokenized_ds)
     if backend == "unsloth":
         try:
             return _train_unsloth(cfg, data, tokenized_ds=tokenized_ds)

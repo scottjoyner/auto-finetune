@@ -170,7 +170,15 @@ def test_wrong_model_type_refused(tmp_path):
         load_pretrained_lfm3(location, Config, Model, "bf16")
 
 
-# Production train.py wiring remains a separately qualified integration.
+def test_train_entrypoint_calls_verified_pretrained_loader():
+    from pathlib import Path
+
+    code = (Path(__file__).resolve().parents[1] / "src/train.py").read_text()
+    assert "model = Lfm3ForCausalLM(config)" not in code
+    assert "model = load_pretrained_lfm3(" in code
+    assert "lfm3_dir = verify_official_lfm3_snapshot(" in code
+    assert "lfm3_dir, AutoConfig, AutoModelForCausalLM" in code
+    assert "from modeling_lfm3 import Lfm3ForCausalLM" not in code
 
 
 def test_unavailable_pretrained_api_is_explicitly_refused(tmp_path):

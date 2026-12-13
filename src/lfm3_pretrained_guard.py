@@ -59,7 +59,7 @@ def verify_local_checkpoint(location: str) -> str:
     return str(root)
 
 
-def load_pretrained_lfm3(location: str, config_class, model_class, dtype):
+def load_pretrained_lfm3(location: str, config_class, model_class, dtype, *, device_map=None):
     """Only return model after checking from_pretrained reported all keys loaded."""
     model_dir = verify_local_checkpoint(location)
     if not callable(getattr(config_class, "from_pretrained", None)) or not callable(
@@ -76,6 +76,7 @@ def load_pretrained_lfm3(location: str, config_class, model_class, dtype):
         trust_remote_code=True,
         dtype=dtype,
         output_loading_info=True,
+        **({"device_map": device_map} if device_map is not None else {}),
     )
     if not isinstance(result, tuple) or len(result) != 2:
         raise LFM3CheckpointError("lfm3_loading_report_missing")
