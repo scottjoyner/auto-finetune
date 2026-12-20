@@ -1,0 +1,552 @@
+{
+  "baseUnchanged": true,
+  "elapsedSeconds": 0.6094282590202056,
+  "peakRssKiB": 19068,
+  "productionDispatchAuthorized": false,
+  "realModelTrainingExecuted": false,
+  "rows": [
+    {
+      "baseSha256": "cddeab4d1bfaa27053b79f1d754011fe2dd63684ddb79e6912ea89d3622165c9",
+      "fitSeconds": {
+        "hybrid": 0.015430119005031884,
+        "pte": 0.011000255995895714,
+        "rank1": 0.01802362996386364
+      },
+      "seed": 137,
+      "selected": "pte",
+      "shiftMse": {
+        "hybrid": 158.73234340860913,
+        "identity": 289.37890625,
+        "pte": 0,
+        "random": 519.73046875,
+        "rank1": 134.6852132458497
+      },
+      "splitSha256": [
+        "3b725e676decb63eddd0ca11db423458af95c58eafacebb65841dced18bf89c8",
+        "b60a83fb745720ffe3accc9fc5920abca588a735a8cdb1f416d1c2ddd96207c3",
+        "733182450df6ac26f5f707e3b1835f0f3ca0da0b1f4d48446930de4aacfecf9a",
+        "1687d9b238cab1740fcf8bec7e5a6bdc43ae712a4a3f2a7dce70541484232491"
+      ],
+      "swapPairs": {
+        "hybrid": 2,
+        "pte": 2,
+        "rank1": 0
+      },
+      "task": "swap",
+      "testMse": {
+        "hybrid": 63.211947272686515,
+        "identity": 157.35049422519313,
+        "pte": 0,
+        "random": 222.4439900986437,
+        "rank1": 65.34256391395645
+      },
+      "validationMse": {
+        "hybrid": 62.573482469557945,
+        "identity": 158.3161695148356,
+        "pte": 0,
+        "random": 234.9099475226382,
+        "rank1": 76.05316357254712
+      }
+    },
+    {
+      "baseSha256": "cddeab4d1bfaa27053b79f1d754011fe2dd63684ddb79e6912ea89d3622165c9",
+      "fitSeconds": {
+        "hybrid": 0.016237801988609135,
+        "pte": 0.011493937054183334,
+        "rank1": 0.018689176009502262
+      },
+      "seed": 137,
+      "selected": "pte",
+      "shiftMse": {
+        "hybrid": 257.22890493572055,
+        "identity": 368.36328125,
+        "pte": 21.322265625,
+        "random": 555.853515625,
+        "rank1": 257.22890493572055
+      },
+      "splitSha256": [
+        "8e562ba2073129ffc0c75d5244a9b5a13957b6ba3fb5e49c44e375da8405d8f6",
+        "fd4c0898fd1b8286249835503b4c23742b395d2cd40afdb886623e9431a069b2",
+        "fe196570bd3f7652ff456f3dd3426df9ef183cfb23ec44797915e18cf2fe72c5",
+        "497769f04cea7c3943e20bc66492bdc9cf93b9b24082dca6193007448490e3c0"
+      ],
+      "swapPairs": {
+        "hybrid": 0,
+        "pte": 2,
+        "rank1": 0
+      },
+      "task": "hybrid",
+      "testMse": {
+        "hybrid": 148.8328540434771,
+        "identity": 165.03494410077792,
+        "pte": 6.288640927768277,
+        "random": 204.97448207752808,
+        "rank1": 148.8328540434771
+      },
+      "validationMse": {
+        "hybrid": 91.0282876660793,
+        "identity": 190.84879135035476,
+        "pte": 11.487161019966296,
+        "random": 226.08676199447135,
+        "rank1": 91.0282876660793
+      }
+    },
+    {
+      "baseSha256": "cddeab4d1bfaa27053b79f1d754011fe2dd63684ddb79e6912ea89d3622165c9",
+      "fitSeconds": {
+        "hybrid": 0.014936649007722735,
+        "pte": 0.009615654009394348,
+        "rank1": 0.01910799602046609
+      },
+      "seed": 137,
+      "selected": "rank1",
+      "shiftMse": {
+        "hybrid": 16.695428020571306,
+        "identity": 18.8876953125,
+        "pte": 18.8876953125,
+        "random": 266.9404296875,
+        "rank1": 15.746357344482059
+      },
+      "splitSha256": [
+        "b4cef644fb93a40b2d5ee5922ccc80ce499ea20efd60a53dd91cb7fbe18286f3",
+        "0b908a9b8ce71905bc075e3ce4e9f048c76e556eebeda92e86a432a82b99030c",
+        "f5c94bf9b29a5f44da52f69973cafa8bdf4ec4a53700f39244206fe703bfd7d4",
+        "bc418e0f9a4aa503fe9260c756f1d45e1ea16f262b86751d66e570ca8545f25c"
+      ],
+      "swapPairs": {
+        "hybrid": 0,
+        "pte": 0,
+        "rank1": 0
+      },
+      "task": "rank1",
+      "testMse": {
+        "hybrid": 4.852053533836947,
+        "identity": 6.63695256488167,
+        "pte": 6.63695256488167,
+        "random": 121.14474592582508,
+        "rank1": 4.4534496357276785
+      },
+      "validationMse": {
+        "hybrid": 5.900008739256017,
+        "identity": 7.44154776661911,
+        "pte": 7.44154776661911,
+        "random": 97.95511424696441,
+        "rank1": 5.298401027684744
+      }
+    },
+    {
+      "baseSha256": "cddeab4d1bfaa27053b79f1d754011fe2dd63684ddb79e6912ea89d3622165c9",
+      "fitSeconds": {
+        "hybrid": 0.014965774025768042,
+        "pte": 0.008783415018115193,
+        "rank1": 0.01814543001819402
+      },
+      "seed": 137,
+      "selected": "hybrid",
+      "shiftMse": {
+        "hybrid": 45.56306483479256,
+        "identity": 50.02876318628016,
+        "pte": 50.02876318628016,
+        "random": 373.1754413988884,
+        "rank1": 44.77471863853086
+      },
+      "splitSha256": [
+        "775e6317e09af8c3a2554fc60f7e097c41392f6b6111961f83cbbcb08856a3dc",
+        "9a2d3cef3cbf44463cb0c55316505002d52169cd3de16228bc792cc014f626a9",
+        "13c1f3cc819e46a593092c31c97d1b2fb3f33b86cbe423ded62937dcd47c4e17",
+        "4e02cb8d9c84f174b2fc24846f632dc9145e5af5dd420fec3ae7fd2e044cb897"
+      ],
+      "swapPairs": {
+        "hybrid": 0,
+        "pte": 0,
+        "rank1": 0
+      },
+      "task": "dense",
+      "testMse": {
+        "hybrid": 22.93328801011341,
+        "identity": 24.172331531054603,
+        "pte": 24.172331531054603,
+        "random": 144.8478050807327,
+        "rank1": 21.651219280289403
+      },
+      "validationMse": {
+        "hybrid": 16.14383746578154,
+        "identity": 18.077042458735274,
+        "pte": 18.077042458735274,
+        "random": 145.41224438473577,
+        "rank1": 16.568268124702858
+      }
+    },
+    {
+      "baseSha256": "47cdae8fb196cc6d53292760d716b96989c998032589692097c16ad4313bb0d6",
+      "fitSeconds": {
+        "hybrid": 0.01531230699038133,
+        "pte": 0.009917963994666934,
+        "rank1": 0.018238445976749063
+      },
+      "seed": 251,
+      "selected": "pte",
+      "shiftMse": {
+        "hybrid": 236.91734829513254,
+        "identity": 249.87109375,
+        "pte": 140.53515625,
+        "random": 413.37109375,
+        "rank1": 236.91734829513254
+      },
+      "splitSha256": [
+        "74b1441244c97d0c98486e93b046efce99994bdff70afc088ac03a762dbaeb00",
+        "0b4a325bfc4ee5b2bef0ba543a98fbb8871c4500a33cc861fe8787b50ccbafca",
+        "05ef9f3c07a9e28f16c976e208d4394467f1550b791977d2d9366b9a1d6a209e",
+        "83ea6939d41d128c10fc20a3c531d27379b6f3f722d0d3ece7c1d5be302502b4"
+      ],
+      "swapPairs": {
+        "hybrid": 0,
+        "pte": 2,
+        "rank1": 0
+      },
+      "task": "swap",
+      "testMse": {
+        "hybrid": 90.30850449312886,
+        "identity": 103.05075503592244,
+        "pte": 45.15348101210737,
+        "random": 163.05820090575972,
+        "rank1": 90.30850449312886
+      },
+      "validationMse": {
+        "hybrid": 90.3461333303783,
+        "identity": 130.87312316780228,
+        "pte": 68.48652482588254,
+        "random": 161.24599834636524,
+        "rank1": 90.3461333303783
+      }
+    },
+    {
+      "baseSha256": "47cdae8fb196cc6d53292760d716b96989c998032589692097c16ad4313bb0d6",
+      "fitSeconds": {
+        "hybrid": 0.010968886024784297,
+        "pte": 0.00880047696409747,
+        "rank1": 0.016255125985480845
+      },
+      "seed": 251,
+      "selected": "pte",
+      "shiftMse": {
+        "hybrid": 276.99380933231447,
+        "identity": 256.9423828125,
+        "pte": 18.6943359375,
+        "random": 349.4736328125,
+        "rank1": 184.85864274771723
+      },
+      "splitSha256": [
+        "28e3c5e99acbcbbc74a66fbbc712f878e9734e0d42b601e16d4895a6664211c3",
+        "fb714015b415ef6f446b89793898957f4eba69d93246654b712b8685b1a65173",
+        "019e32c0113226c102c6c5b87ac697317b93c951ab94e53efd4daccbbac6ab2d",
+        "ed15c213fe88fa791b4de2c091e77814ee5004393f5c48de7202d386c783d965"
+      ],
+      "swapPairs": {
+        "hybrid": 2,
+        "pte": 2,
+        "rank1": 0
+      },
+      "task": "hybrid",
+      "testMse": {
+        "hybrid": 100.03908299861179,
+        "identity": 107.58038850680474,
+        "pte": 8.650839334810708,
+        "random": 145.49440063764195,
+        "rank1": 62.62104028424152
+      },
+      "validationMse": {
+        "hybrid": 99.7822712436809,
+        "identity": 101.78944623232557,
+        "pte": 8.747947411223528,
+        "random": 133.26214815011204,
+        "rank1": 55.413776214971904
+      }
+    },
+    {
+      "baseSha256": "47cdae8fb196cc6d53292760d716b96989c998032589692097c16ad4313bb0d6",
+      "fitSeconds": {
+        "hybrid": 0.01084555295528844,
+        "pte": 0.006505660014227033,
+        "rank1": 0.013224480033386499
+      },
+      "seed": 251,
+      "selected": "hybrid",
+      "shiftMse": {
+        "hybrid": 9.208997903490841,
+        "identity": 19.9072265625,
+        "pte": 19.9072265625,
+        "random": 398.1845703125,
+        "rank1": 9.208863162803132
+      },
+      "splitSha256": [
+        "b928fcc73313ad4106bd9349d400a7bc54332bd5d76c692d058d7d11102875f2",
+        "b5ffdc388d640114d282071f02d201b4b3a67f41afa16685bb2e2f592fcfbf57",
+        "8a3311404e061800bdfbb9718fcedeeb864fc87dd564c087a976bb64961dad4d",
+        "afa1e515b09f22ea1cbc9d53ba4cdb45ae1b601aca1781096741262a95180324"
+      ],
+      "swapPairs": {
+        "hybrid": 0,
+        "pte": 0,
+        "rank1": 0
+      },
+      "task": "rank1",
+      "testMse": {
+        "hybrid": 4.097157221486775,
+        "identity": 8.261865415637748,
+        "pte": 8.261865415637748,
+        "random": 159.41646471603596,
+        "rank1": 4.096522675676139
+      },
+      "validationMse": {
+        "hybrid": 3.193840486126297,
+        "identity": 3.1973463423385677,
+        "pte": 3.1973463423385677,
+        "random": 187.4665927839616,
+        "rank1": 3.1950369220449364
+      }
+    },
+    {
+      "baseSha256": "47cdae8fb196cc6d53292760d716b96989c998032589692097c16ad4313bb0d6",
+      "fitSeconds": {
+        "hybrid": 0.010927677969448268,
+        "pte": 0.0063653039978817105,
+        "rank1": 0.01342876598937437
+      },
+      "seed": 251,
+      "selected": "rank1",
+      "shiftMse": {
+        "hybrid": 36.63141000718735,
+        "identity": 48.10084657818786,
+        "pte": 48.10084657818786,
+        "random": 318.50161567435987,
+        "rank1": 36.6297991618932
+      },
+      "splitSha256": [
+        "354a57aaff54a47c77c0b5adaaf97e9d7ffdad7e5366e9c845efc5eacd52852d",
+        "d59e78a78ed55e72175a4d1003c9aae2747353de5bcb57cecf93e73aaf9431d8",
+        "6f2c580a30f39d3e9ff94d782b9dc48966143e52cb1905dbde197b362bcb3985",
+        "6d39b0971894c3b366c5ab5b7af463d1297284d0cb20e6734c145b8a4f964fa3"
+      ],
+      "swapPairs": {
+        "hybrid": 0,
+        "pte": 0,
+        "rank1": 0
+      },
+      "task": "dense",
+      "testMse": {
+        "hybrid": 15.300931641364906,
+        "identity": 20.01768202493351,
+        "pte": 20.01768202493351,
+        "random": 115.10900157397118,
+        "rank1": 15.300902264399289
+      },
+      "validationMse": {
+        "hybrid": 12.515342686699384,
+        "identity": 16.254036155294276,
+        "pte": 16.254036155294276,
+        "random": 124.15898810155944,
+        "rank1": 12.515072231325206
+      }
+    },
+    {
+      "baseSha256": "14c6cfedb7054b2a03c0568e59a26371e0b8c04b9a6d6b99b3fc8c5fafafac55",
+      "fitSeconds": {
+        "hybrid": 0.015262653992976993,
+        "pte": 0.008885778021067381,
+        "rank1": 0.018321932991966605
+      },
+      "seed": 389,
+      "selected": "pte",
+      "shiftMse": {
+        "hybrid": 154.30806215868478,
+        "identity": 218.7109375,
+        "pte": 0,
+        "random": 352.3984375,
+        "rank1": 154.30806215868478
+      },
+      "splitSha256": [
+        "5a417542b8c38683425c7d1d101b7335fbccbfe5864e7b247a1c719dbb2657f5",
+        "a705cf9ec07ae4dc7ab853d1ee43c43cf5f050307111aad9fc68a7a1fae8deec",
+        "a8238d3487b86c03fe98c3d3017e4260ca792d16b7258166d7c80672b1ba28d9",
+        "aeda20063810ad12047055a5d237b7b243b56d9439d11cd5394074a5b26e04ce"
+      ],
+      "swapPairs": {
+        "hybrid": 0,
+        "pte": 2,
+        "rank1": 0
+      },
+      "task": "swap",
+      "testMse": {
+        "hybrid": 44.17803564392863,
+        "identity": 61.53054360051184,
+        "pte": 0,
+        "random": 112.9794299444821,
+        "rank1": 44.17803564392863
+      },
+      "validationMse": {
+        "hybrid": 59.92536330332936,
+        "identity": 93.88251899091175,
+        "pte": 0,
+        "random": 188.15916035784304,
+        "rank1": 59.92536330332936
+      }
+    },
+    {
+      "baseSha256": "14c6cfedb7054b2a03c0568e59a26371e0b8c04b9a6d6b99b3fc8c5fafafac55",
+      "fitSeconds": {
+        "hybrid": 0.01594216498779133,
+        "pte": 0.009091003972571343,
+        "rank1": 0.01869777200045064
+      },
+      "seed": 389,
+      "selected": "pte",
+      "shiftMse": {
+        "hybrid": 173.59611759071547,
+        "identity": 223.69921875,
+        "pte": 20.35546875,
+        "random": 362.4140625,
+        "rank1": 173.59611759071547
+      },
+      "splitSha256": [
+        "3aa1f5bcc1ca81e18b3a082d2f00819fec2579a0211a68871a095f53b5fd67b1",
+        "7a93780a4d0c7b694c9da74e9ab0bea9236a78cf704d7207529f7de275a4ae24",
+        "d2c3f6f8a08ffb57b130dc4f72ba9a6c4af2b8ae0838ed2d6bf58ff656ea9c55",
+        "0bc021f8a3f535515dc1da6e06f7537d125f115e1df5cf0fa1eea2fd414de171"
+      ],
+      "swapPairs": {
+        "hybrid": 0,
+        "pte": 2,
+        "rank1": 0
+      },
+      "task": "hybrid",
+      "testMse": {
+        "hybrid": 62.93168019933471,
+        "identity": 94.12828655503783,
+        "pte": 9.367771260021117,
+        "random": 205.98975366479314,
+        "rank1": 62.93168019933471
+      },
+      "validationMse": {
+        "hybrid": 99.18822373390152,
+        "identity": 128.09814512351997,
+        "pte": 7.2427884521985675,
+        "random": 224.61856063510956,
+        "rank1": 99.18822373390152
+      }
+    },
+    {
+      "baseSha256": "14c6cfedb7054b2a03c0568e59a26371e0b8c04b9a6d6b99b3fc8c5fafafac55",
+      "fitSeconds": {
+        "hybrid": 0.015318599005695432,
+        "pte": 0.00935000297613442,
+        "rank1": 0.018464502005372196
+      },
+      "seed": 389,
+      "selected": "rank1",
+      "shiftMse": {
+        "hybrid": 12.868559730318172,
+        "identity": 22.0517578125,
+        "pte": 22.0517578125,
+        "random": 257.9853515625,
+        "rank1": 12.86775648445568
+      },
+      "splitSha256": [
+        "5c4df6837ffa889933000c7bc9938336dcd4fd6ee73fa5f66eec48f4f0e7dbae",
+        "5a8fc4e8ed12953d9eda4a80acdab37cc142593df0a4b2475eed171b20bf9aad",
+        "e46400f4546498077e3aaa0c713df81e56e908131c462dca93b02f888ea9e322",
+        "a8724119e8977dd68abb2838afb07cd953e3749ec266044e1d80cd0344367605"
+      ],
+      "swapPairs": {
+        "hybrid": 0,
+        "pte": 0,
+        "rank1": 0
+      },
+      "task": "rank1",
+      "testMse": {
+        "hybrid": 4.511674622356899,
+        "identity": 5.920793826145834,
+        "pte": 5.920793826145834,
+        "random": 95.50251311034472,
+        "rank1": 4.510016841860719
+      },
+      "validationMse": {
+        "hybrid": 5.240087729882448,
+        "identity": 10.302860745912486,
+        "pte": 10.302860745912486,
+        "random": 90.19213630007214,
+        "rank1": 5.2354592064740295
+      }
+    },
+    {
+      "baseSha256": "14c6cfedb7054b2a03c0568e59a26371e0b8c04b9a6d6b99b3fc8c5fafafac55",
+      "fitSeconds": {
+        "hybrid": 0.015156542998738587,
+        "pte": 0.008937975973822176,
+        "rank1": 0.0187106869998388
+      },
+      "seed": 389,
+      "selected": "rank1",
+      "shiftMse": {
+        "hybrid": 47.51429973061259,
+        "identity": 56.8554884708766,
+        "pte": 56.8554884708766,
+        "random": 366.804135011737,
+        "rank1": 47.511134091647065
+      },
+      "splitSha256": [
+        "2a83da0dc80ed3739ab528ad26b400a5a782fd0aa127ac4412f7ecc4de5cdd41",
+        "2f893f3863dc03da0e31b6b9549c413d9ed6943af49513b36b252e3b6af538f1",
+        "eaaad3868570205f04d116e2704a51abad747ff7ea28cae28a70fe51b3291b31",
+        "48b2e59c62a749a9ac0754ddca3adfa4fc9a3747ac50484c943457ffe7c6fa55"
+      ],
+      "swapPairs": {
+        "hybrid": 0,
+        "pte": 0,
+        "rank1": 0
+      },
+      "task": "dense",
+      "testMse": {
+        "hybrid": 16.564501863649415,
+        "identity": 19.90556621344121,
+        "pte": 19.90556621344121,
+        "random": 121.87992306507469,
+        "rank1": 16.565523903371115
+      },
+      "validationMse": {
+        "hybrid": 17.10316165408761,
+        "identity": 21.412288471730374,
+        "pte": 21.412288471730374,
+        "random": 209.23971473857782,
+        "rank1": 17.100093697415637
+      }
+    }
+  ],
+  "schema": "af-pte-005-v1",
+  "scope": "synthetic underdetermined linear learning",
+  "seeds": [
+    137,
+    251,
+    389
+  ],
+  "shiftExamplesPerCase": 64,
+  "tasks": [
+    "swap",
+    "hybrid",
+    "rank1",
+    "dense"
+  ],
+  "testExamplesPerCase": 64,
+  "trainExamplesPerCase": 8,
+  "trainObjectiveEvaluationsPerLearnedMethod": 120,
+  "validationExamplesPerCase": 24,
+  "validationShortlistEvaluationsPerLearnedMethod": 5,
+  "host": "x1-370",
+  "sourceCommit": "a69b5783bf72821f34d1e53e7563b5ddcc97b83b",
+  "resourcePreflight": {
+    "swapFreeKiB": 5008,
+    "memAvailableKiB": 48544860,
+    "ioFullAvg10": 1.31,
+    "fullModelTraining": "HOLD"
+  }
+}
