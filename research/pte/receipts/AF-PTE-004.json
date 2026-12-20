@@ -1,0 +1,217 @@
+{
+  "baseBytes": 32768,
+  "baseUnchanged": true,
+  "elapsedSeconds": 1.3207269170088693,
+  "heldoutExamples": 576,
+  "peakRssKiB": 20660,
+  "productionDispatchAuthorized": false,
+  "realModelTrainingExecuted": false,
+  "rows": [
+    {
+      "adapterSha256": "45c43f1ced4c1682ccb878f3a5821fe41635542dd378848bb16beee2503359db",
+      "baseSha256": "0be515ffafbb5e3561a8e461abab48225917945c8374859171c58787d11ba24a",
+      "heldoutExamples": 64,
+      "hybridPairs": 1,
+      "hybridPteBytes": 40,
+      "learnedPairs": 2,
+      "mse": {
+        "hybrid": 3.0784064231085578e-30,
+        "identity": 292.8828125,
+        "learnedPTE": 0,
+        "random": 485.74609375,
+        "rank1": 88.74131283942327
+      },
+      "pteBytes": 48,
+      "rank1ActiveFp32Bytes": 96,
+      "rank1DenseFp32Bytes": 8224,
+      "seed": 137,
+      "task": "swap",
+      "trainExamples": 32
+    },
+    {
+      "adapterSha256": "45c43f1ced4c1682ccb878f3a5821fe41635542dd378848bb16beee2503359db",
+      "baseSha256": "0be515ffafbb5e3561a8e461abab48225917945c8374859171c58787d11ba24a",
+      "heldoutExamples": 64,
+      "hybridPairs": 2,
+      "hybridPteBytes": 48,
+      "learnedPairs": 2,
+      "mse": {
+        "hybrid": 0,
+        "identity": 409.7880859375,
+        "learnedPTE": 38.1533203125,
+        "random": 556.6982421875,
+        "rank1": 119.43223700364067
+      },
+      "pteBytes": 48,
+      "rank1ActiveFp32Bytes": 96,
+      "rank1DenseFp32Bytes": 8224,
+      "seed": 137,
+      "task": "hybrid",
+      "trainExamples": 32
+    },
+    {
+      "adapterSha256": "65c8ee7069a0999126e64041f6f896597de14d3a19c6acc8ab7de0247a16fab2",
+      "baseSha256": "0be515ffafbb5e3561a8e461abab48225917945c8374859171c58787d11ba24a",
+      "heldoutExamples": 64,
+      "hybridPairs": 0,
+      "hybridPteBytes": 32,
+      "learnedPairs": 0,
+      "mse": {
+        "hybrid": 0,
+        "identity": 21.4892578125,
+        "learnedPTE": 21.4892578125,
+        "random": 264.8701171875,
+        "rank1": 0
+      },
+      "pteBytes": 32,
+      "rank1ActiveFp32Bytes": 96,
+      "rank1DenseFp32Bytes": 8224,
+      "seed": 137,
+      "task": "rank1",
+      "trainExamples": 32
+    },
+    {
+      "adapterSha256": "dfcb356cdd47ceed4a4ec97ad7bb44f05e2aeb777a99c5fd561697ca8b4bf2aa",
+      "baseSha256": "2424274139944e3f52f979d34dbefcf51f9ca647a1e721a8c40d82b6d4108621",
+      "heldoutExamples": 64,
+      "hybridPairs": 1,
+      "hybridPteBytes": 40,
+      "learnedPairs": 2,
+      "mse": {
+        "hybrid": 2.540301596646764e-31,
+        "identity": 210.453125,
+        "learnedPTE": 0,
+        "random": 332.49609375,
+        "rank1": 81.07331413778248
+      },
+      "pteBytes": 48,
+      "rank1ActiveFp32Bytes": 96,
+      "rank1DenseFp32Bytes": 8224,
+      "seed": 251,
+      "task": "swap",
+      "trainExamples": 32
+    },
+    {
+      "adapterSha256": "dfcb356cdd47ceed4a4ec97ad7bb44f05e2aeb777a99c5fd561697ca8b4bf2aa",
+      "baseSha256": "2424274139944e3f52f979d34dbefcf51f9ca647a1e721a8c40d82b6d4108621",
+      "heldoutExamples": 64,
+      "hybridPairs": 2,
+      "hybridPteBytes": 48,
+      "learnedPairs": 2,
+      "mse": {
+        "hybrid": 0,
+        "identity": 235.833984375,
+        "learnedPTE": 30.41015625,
+        "random": 338.357421875,
+        "rank1": 103.3612875250917
+      },
+      "pteBytes": 48,
+      "rank1ActiveFp32Bytes": 96,
+      "rank1DenseFp32Bytes": 8224,
+      "seed": 251,
+      "task": "hybrid",
+      "trainExamples": 32
+    },
+    {
+      "adapterSha256": "65c8ee7069a0999126e64041f6f896597de14d3a19c6acc8ab7de0247a16fab2",
+      "baseSha256": "2424274139944e3f52f979d34dbefcf51f9ca647a1e721a8c40d82b6d4108621",
+      "heldoutExamples": 64,
+      "hybridPairs": 0,
+      "hybridPteBytes": 32,
+      "learnedPairs": 0,
+      "mse": {
+        "hybrid": 0,
+        "identity": 23.361328125,
+        "learnedPTE": 23.361328125,
+        "random": 331.38671875,
+        "rank1": 0
+      },
+      "pteBytes": 32,
+      "rank1ActiveFp32Bytes": 96,
+      "rank1DenseFp32Bytes": 8224,
+      "seed": 251,
+      "task": "rank1",
+      "trainExamples": 32
+    },
+    {
+      "adapterSha256": "4318b3c43a7b3463c79d34f6c7a219d2cbf64b872dc9df2a94741ed19fb0835d",
+      "baseSha256": "f2142ca7824da97b508408df2deed5c73a3a36fbf7c94b45d9474f53a3b59cb8",
+      "heldoutExamples": 64,
+      "hybridPairs": 1,
+      "hybridPteBytes": 40,
+      "learnedPairs": 2,
+      "mse": {
+        "hybrid": 1.1725061501429492e-30,
+        "identity": 201.4375,
+        "learnedPTE": 0,
+        "random": 344.71484375,
+        "rank1": 82.21435560989183
+      },
+      "pteBytes": 48,
+      "rank1ActiveFp32Bytes": 96,
+      "rank1DenseFp32Bytes": 8224,
+      "seed": 389,
+      "task": "swap",
+      "trainExamples": 32
+    },
+    {
+      "adapterSha256": "4318b3c43a7b3463c79d34f6c7a219d2cbf64b872dc9df2a94741ed19fb0835d",
+      "baseSha256": "f2142ca7824da97b508408df2deed5c73a3a36fbf7c94b45d9474f53a3b59cb8",
+      "heldoutExamples": 64,
+      "hybridPairs": 2,
+      "hybridPteBytes": 48,
+      "learnedPairs": 2,
+      "mse": {
+        "hybrid": 0,
+        "identity": 195.7275390625,
+        "learnedPTE": 20.8212890625,
+        "random": 384.5205078125,
+        "rank1": 96.13915811575029
+      },
+      "pteBytes": 48,
+      "rank1ActiveFp32Bytes": 96,
+      "rank1DenseFp32Bytes": 8224,
+      "seed": 389,
+      "task": "hybrid",
+      "trainExamples": 32
+    },
+    {
+      "adapterSha256": "65c8ee7069a0999126e64041f6f896597de14d3a19c6acc8ab7de0247a16fab2",
+      "baseSha256": "f2142ca7824da97b508408df2deed5c73a3a36fbf7c94b45d9474f53a3b59cb8",
+      "heldoutExamples": 64,
+      "hybridPairs": 0,
+      "hybridPteBytes": 32,
+      "learnedPairs": 0,
+      "mse": {
+        "hybrid": 0,
+        "identity": 16.1279296875,
+        "learnedPTE": 16.1279296875,
+        "random": 210.5693359375,
+        "rank1": 0
+      },
+      "pteBytes": 32,
+      "rank1ActiveFp32Bytes": 96,
+      "rank1DenseFp32Bytes": 8224,
+      "seed": 389,
+      "task": "rank1",
+      "trainExamples": 32
+    }
+  ],
+  "schema": "af-pte-learning-fixture-v1",
+  "scope": "synthetic linear regression; active subspace only",
+  "searchCandidates": 239,
+  "seeds": [
+    137,
+    251,
+    389
+  ],
+  "tasks": 3,
+  "sourceCommit": "58ba96cee4b2456e62a5d3e1eef5e84900681a42",
+  "host": "x1-370",
+  "resourcePreflight": {
+    "swapFreeKiB": 5392,
+    "memAvailableKiB": 48866936,
+    "ioFullAvg10": 3.49,
+    "fullModelTraining": "HOLD"
+  }
+}
