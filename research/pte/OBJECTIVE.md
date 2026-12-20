@@ -378,3 +378,32 @@ If build admission is absent, retain HOLD. The historical checkout is dirty
 with unrelated untracked files; do not touch them. After native qualification,
 expose a read-only Magnitude/Strata consumer. Model training remains gated
 by license, provenance, payload identity and resource placement.
+
+## Progress checkpoint — AF-PTE-014 (2026-12-20)
+Read-only graph provenance consumer executed on x1-370. Source
+e6ee276f3db0ce968b117f01dd2bd1bec5cc2581; evidence
+receipts/AF-PTE-014.json at a528bf7b17e28eba19902d97e92b4e3244fbb2da.
+Pinned AF-PTE-013 projection: 34 nodes, 44 edges, 12 fresh case queries,
+36 case provenance link checks, 17/17 negative controls. Preserves nine
+improved and three unchanged cases. Research strategies hybrid 6, PTE 3,
+identity 3. This is a projection consumer, not native graph query execution.
+Cached SensorGraft source compared with current checkout: 23/23 tracked
+src/Cargo files matched, 228531 source bytes. Cached library provenance
+and compiler admission remain unverified. No native compilation performed.
+Observed free swap 32148 KiB vs documented Herdr new-session reserve
+2097152 KiB (deficit 2065004 KiB). This reserve is not by itself a native
+build lease; independent build admission is still required. Available
+memory 48392160 KiB, full I/O PSI avg10 2.36%. Destroyer/X-Wing strict SSH
+witnesses rejected local SSH configuration ownership/permissions; no bypass.
+No production changes, native journal writes, full model training or dispatch.
+
+## Next assignment — AF-PTE-015
+Keep native journal qualification pending until a verified build placement
+is available. Resolve SSH configuration through the authorized host operator
+and obtain a fresh, independently admitted bounded build lease; do not
+change swap or SSH policy merely to satisfy this research task. In an
+isolated checkout execute the existing Rust harness against the pinned
+projection. Independently validate cached artifact provenance if reused.
+While native build is held, advance read-only checkpoint provenance and
+license discovery and prepare a cost-bounded local model training plan.
+No actual training without full model identity and independent admission.
