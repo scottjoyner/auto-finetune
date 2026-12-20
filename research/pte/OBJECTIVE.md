@@ -1,6 +1,6 @@
 # AF-PTE-001 — Fleet-local page-table adaptation
 
-Status: structural qualification and bounded native primitive PASS; fixture identity binding PASS; real model training and serving HOLD.
+Status: structural qualification and bounded native primitive PASS; fixture identity binding and synthetic learning PASS; real model training and serving HOLD.
 Upstream: https://github.com/alesha-pro/weird-silicon/tree/main/02-pte-tuning (MIT).
 Inspected upstream pte_module.py Git blob a5f3827c22262e28eb21f35c3172abd36618ff3f.
 This is a new research lane, not a change to production training admission.
@@ -85,7 +85,7 @@ No dispatch permission derived from historical evidence or hash integrity alone.
   (one positive, 24 negative); two tensor payloads independently checked
   against ordered base backing. Code commit 4ccd6c2c47c26fc7c64b6cae5b3f3693fb82dd39.
   Manifest SHA256 034d68b211a26c34454e7bc2d0a7c2c40864c444fd970835ff0fefea02881d9d.
-  Fixture base SHA256 33010ffebf0ef4df31483a99620b684b4dd0a1212922c8a489f2e2b162f5.
+  Fixture base SHA256 33010ffebf0ef4df324128a96992420b684b4dd0a1212922c8a489f2e2b162f5.
   Fixture adapter SHA256 341774737f75121d37221e603e2486c6f23287bcce48b1dc21c23fce80a18d16.
   Real-model binding NOT verified. The prototype deliberately rejects production
   scope and non-fixture architecture; a pinned safetensors extractor, full model
@@ -106,3 +106,24 @@ The next useful experiment is a tiny learned swap search with a fixed training
 split, sealed held-out split and identity/random/low-rank baselines; do not
 load a full model on x1-370 while training admission remains HOLD.
 Local-first means no external training service, not unrestricted host usage.
+
+## Progress checkpoint — AF-PTE-004 (2026-12-20)
+Executed synthetic learning on x1-370: three seeds, three task families, 239
+candidate permutations per family, 576 held-out examples, five methods.
+Source 58ba96cee4b2456e62a5d3e1eef5e84900681a42; raw receipt
+receipts/AF-PTE-004.json. Pure swaps recover the swap task exactly; rank-one
+fits the rank-one task exactly; hybrid fits all three within numerical error.
+The pure PTE payload is 48 bytes on the swap task; dense FP32 rank-one
+payload is 8224 bytes, or 96 bytes on the known 16-dimensional active subspace
+(before indices/manifests). Do not extrapolate these ratios to LLMs.
+The synthetic training probes identify every active coordinate and the targets
+are deliberately constructed from the candidate families. Held-out inputs
+test interpolation, not out-of-distribution generalization. The hybrid has
+a larger search/fit budget; no equal-compute claim is made.
+The next step is a budget-matched, noisy/incomplete-data comparison with a
+separate validation split and an independently pinned final test set, followed
+by a real small-model experiment on an independently admitted node.
+Read-only model inventory located /nas/models/Qwen4-35B-A3B-BF16; directory
+presence is not model completeness, compatibility or identity verification.
+No full model loaded. Preflight swap free 5392 KiB and I/O full avg10 3.49%;
+full-model training remains HOLD.
