@@ -1,6 +1,6 @@
 # AF-PTE-001 — Fleet-local page-table adaptation
 
-Status: structural qualification PASS; native execution and training HOLD.
+Status: structural qualification and bounded native primitive PASS; fixture identity binding PASS; real model training and serving HOLD.
 Upstream: https://github.com/alesha-pro/weird-silicon/tree/main/02-pte-tuning (MIT).
 Inspected upstream pte_module.py Git blob a5f3827c22262e28eb21f35c3172abd36618ff3f.
 This is a new research lane, not a change to production training admission.
@@ -75,3 +75,34 @@ Model digest, tensor geometry, adapter digest, dataset digest, code commit,
 host and resource admission receipt, seed, baseline metrics, candidate metrics,
 peak resource use, elapsed time, bytes, verification outcome and reason.
 No dispatch permission derived from historical evidence or hash integrity alone.
+
+## Progress checkpoint — AF-PTE-003 (2026-12-20)
+- AF-PTE-001: 15 structural controls and both upstream adapters qualified.
+- AF-PTE-002: 36/36 native synthetic page transitions, reference GEMV and
+  independent-view comparisons; eight malformed adapters rejected. Receipt:
+  receipts/AF-PTE-002.json. Concurrency, failure injection and real model remain HOLD.
+- AF-PTE-003: content-bound synthetic manifest prototype, 25/25 controls
+  (one positive, 24 negative); two tensor payloads independently checked
+  against ordered base backing. Code commit 4ccd6c2c47c26fc7c64b6cae5b3f3693fb82dd39.
+  Manifest SHA256 034d68b211a26c34454e7bc2d0a7c2c40864c444fd970835ff0fefea02881d9d.
+  Fixture base SHA256 33010ffebf0ef4df31483a99620b684b4dd0a1212922c8a489f2e2b162f5.
+  Fixture adapter SHA256 341774737f75121d37221e603e2486c6f23287bcce48b1dc21c23fce80a18d16.
+  Real-model binding NOT verified. The prototype deliberately rejects production
+  scope and non-fixture architecture; a pinned safetensors extractor, full model
+  manifest and independent custody are prerequisites to real-model use.
+- Current preflight on x1-370: available 48771972 KiB, free swap 5184 KiB,
+  full I/O PSI avg10 0.21%. No BF16 Qwen checkpoint found in the limited
+  local directory inspection. Do not infer fleet-wide model absence.
+
+## Agent execution objective — local-first
+Hermes should coordinate bounded research work; OpenCode implements one
+qualified slice at a time. Herdr must independently admit placement, without
+treating this objective or a historical PASS as a lease. Fleet Commander
+captures resource and host evidence. Magnitude ranks experiments by
+held-out improvement, artifact size, measured compute cost and uncertainty;
+Strata returns provenance-linked next actions; SensorGraph records immutable
+experiment outcomes. Do not publish private trace contents to GitHub.
+The next useful experiment is a tiny learned swap search with a fixed training
+split, sealed held-out split and identity/random/low-rank baselines; do not
+load a full model on x1-370 while training admission remains HOLD.
+Local-first means no external training service, not unrestricted host usage.
