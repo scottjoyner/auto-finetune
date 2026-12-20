@@ -219,3 +219,33 @@ train/validation/test separation, matched measured budgets and adapter export
 plus native replay. Record all losses and resource usage. In parallel,
 qualify cross-process sharing and reader fencing separately; local locking is
 not a Herdr lease. Hermes/OpenCode assignment requires independent admission.
+
+## Progress checkpoint — AF-PTE-009 (2026-12-20)
+Executed bounded learning over pinned real BF16 rows from RefinedToolCallV5-3b
+layer 12 on x1-370. Source f9dbb7df111b15a49baf065eb821dd8ebd9c129f;
+receipt receipts/AF-PTE-009.json at bbc58571d21fbea79e15d8a6505ac9109ffba765.
+Three seeds, three constructed teacher families, nine cases, 16 rows x 2048
+columns (32 active columns per seed), 16 noisy training, 16 validation, 32
+test inputs per case. 239 PTE candidates; 120 gradient steps for rank-one
+fits. Budgets are not equal in FLOPs or time. Pure swaps recovered 3/3.
+Nine slice-only adapter payload instances exported; 36/36 native scalar GEMV
+replays exact; original slice unchanged. Initial test failed due to list
+versus tuple comparison, corrected without loosening numerical equality.
+Validation selection improved on base in 7/9 cases; rank-one residual fit
+was ineffective at this scale. Preserve negative evidence. 2.256 s,
+peak RSS 24604 KiB. No language-model training, full checkpoint identity,
+independent dataset custody, distributed lease or production dispatch.
+Free swap 7612 KiB, available 45614912 KiB, full I/O PSI avg10 1.55%;
+full-model training remains HOLD.
+
+## Next assignment — AF-PTE-010
+Improve residual optimizer conditioning using training-only scale estimates
+or a regularized closed-form low-rank fit; compare against gradient baseline
+under measured cost, with validation-only minimum improvement and base
+fallback. Independently replay adapter receipts and reject scope mismatch
+(slice-only is not full checkpoint compatibility). Prepare a read-only
+experiment registry/selection contract for Magnitude, Strata and SensorGraph,
+with content-addressed receipts and explicit HOLD on missing admission.
+Actual model training requires independently established checkpoint license,
+provenance, full identity, and Herdr resource admission. Do not publish model
+weights or private training traces. No autonomous dispatch or deployment.
