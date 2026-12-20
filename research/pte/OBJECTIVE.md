@@ -193,3 +193,29 @@ checkpoint provenance, qualify a single layer learned adapter using a small
 local corpus and untouched validation/test partitions. Compare base/random,
 PTE, LoRA and hybrid with actual CPU/GPU cost and independent quality evidence.
 No deployment, automatic retraining or Herdr lease inferred from these receipts.
+
+## Progress checkpoint — AF-PTE-008 (2026-12-20)
+Executed immutable aligned backing and concurrent switching on x1-370.
+Source 6dacd4f4858e2ec5ecbc46547bb8245764c29e4d; receipt
+receipts/AF-PTE-008.json at 5c7a55bcc840e3387d813f475b2d51ccc80991e5.
+64 KiB synthetic aligned backing extracted from a sealed, unaligned 66,317-byte
+source, streaming source digest and pinned manifest verified. Ten negative
+controls, 60 successful switches, 556 reader digest checks, zero torn reads,
+99 contention holds, one deterministic busy-reader HOLD, injected partial
+staging rollback and exact restoration PASS. Four virtual views: 256 KiB RSS,
+64 KiB PSS, zero private dirty KiB, 256 KiB shared dirty accounting, 19 VMAs.
+Memory accounting covers backing VMAs only, not source or process overhead.
+The lock serializes local reads/publication; no distributed lease or
+cross-process serving qualification. Fixture only, not a production loader.
+Free swap 7588 KiB, available 48490904 KiB, full I/O PSI avg10 2.20%.
+Full-model training HOLD; do not infer admission from this primitive proof.
+
+## Next assignment — AF-PTE-009
+Before real model training, establish checkpoint provenance, license and
+independent payload identity on an admitted node; do not hash or duplicate
+the full NAS checkpoint during resource HOLD. Qualify a bounded real-tensor
+learning experiment (not LLM fine-tuning) using immutable local rows,
+train/validation/test separation, matched measured budgets and adapter export
+plus native replay. Record all losses and resource usage. In parallel,
+qualify cross-process sharing and reader fencing separately; local locking is
+not a Herdr lease. Hermes/OpenCode assignment requires independent admission.
