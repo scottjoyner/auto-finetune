@@ -1,0 +1,39 @@
+{
+  "schema": "af-pte-experiment-receipt-v1",
+  "experiment": "AF-PTE-002",
+  "date": "2026-12-20",
+  "host": "x1-370",
+  "sourceCommit": "35e75bfb7864898487ccbe8843b2e5a4e4ae7ec8",
+  "sourceBlob": "1d2cebbae16c62dd3a6b3e0133931e69efc4d686",
+  "scope": "synthetic single-process scalar BF16 proof, three independent read-only virtual views, single-threaded switching",
+  "backingBytes": 65536,
+  "backingSha256": "8018bc35a6c8335aedbe91a4e47ab0935f70a6698f3e3862d0448bb90733d0ed",
+  "backingUnchanged": true,
+  "baseRestored": true,
+  "byteParity": 36,
+  "gemvParity": 36,
+  "independentViewParity": 36,
+  "malformedRejected": 8,
+  "pages": 16,
+  "switches": 36,
+  "simultaneousViews": 3,
+  "sealedBacking": true,
+  "switchMedianUs": 55.0735,
+  "switchP95Us": 89.85,
+  "trainingExecuted": false,
+  "productionDispatchAuthorized": false,
+  "disposition": "PASS_BOUNDED_NATIVE_PRIMITIVE_ONLY",
+  "remaining": [
+    "concurrent readers and quiescence lease",
+    "fault injection and cleanup qualification",
+    "model identity binding",
+    "actual model training and evaluation",
+    "shared physical memory/PSS measurements"
+  ],
+  "resourcePreflight": {
+    "availableKiB": 49195032,
+    "swapFreeKiB": 3372,
+    "ioFullAvg10": 2.98,
+    "training": "HOLD"
+  }
+}
