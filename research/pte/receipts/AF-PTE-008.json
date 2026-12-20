@@ -1,0 +1,43 @@
+{
+  "alignedBytes": 65536,
+  "backingMappingMemoryKiB": {
+    "Private_Dirty": 0,
+    "Pss": 64,
+    "Rss": 256,
+    "Shared_Dirty": 256,
+    "vmas": 19
+  },
+  "backingSha256": "21ed3553c7ca7dbd3eb03a2dc6114f33d562c7ce6e75cb2260a877d77701e3f9",
+  "backingUnchanged": true,
+  "baseRestored": true,
+  "busyHoldVerified": true,
+  "contentionHolds": 99,
+  "distributedLeaseVerified": false,
+  "injectedPartialStagingRollback": true,
+  "manifestSha256": "80b467a614ec15e1c8e2255d3fa7304062007be02cd1246fd0ad54cb9a0c685a",
+  "negativeControls": 10,
+  "productionDispatchAuthorized": false,
+  "readerChecks": [
+    185,
+    185,
+    186
+  ],
+  "schema": "af-pte-008-v1",
+  "scope": "synthetic sealed source; same-process readers and PSS",
+  "simultaneousMappedViews": 4,
+  "sourceBytes": 66317,
+  "sourceOffset": 584,
+  "sourceSha256": "03f037ad124a364404a773269f3b418b0d7fc5a398c69750065057af39c5fcab",
+  "sourceUnchanged": true,
+  "successfulSwitches": 60,
+  "tornReads": 0,
+  "trainingExecuted": false,
+  "host": "x1-370",
+  "sourceCommit": "6dacd4f4858e2ec5ecbc46547bb8245764c29e4d",
+  "resourcePreflight": {
+    "memAvailableKiB": 48490904,
+    "swapFreeKiB": 7588,
+    "ioFullAvg10": 2.2,
+    "training": "HOLD"
+  }
+}
