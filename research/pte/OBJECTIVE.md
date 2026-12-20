@@ -1,6 +1,6 @@
 # AF-PTE-001 — Fleet-local page-table adaptation
 
-Status: structural qualification and bounded native primitive PASS; fixture identity binding and synthetic learning PASS; real model training and serving HOLD.
+Status: structural qualification and bounded native primitive PASS; fixture identity binding, synthetic learning and noisy adaptation tournament PASS; real model training and serving HOLD.
 Upstream: https://github.com/alesha-pro/weird-silicon/tree/main/02-pte-tuning (MIT).
 Inspected upstream pte_module.py Git blob a5f3827c22262e28eb21f35c3172abd36618ff3f.
 This is a new research lane, not a change to production training admission.
@@ -127,3 +127,37 @@ Read-only model inventory located /nas/models/Qwen4-35B-A3B-BF16; directory
 presence is not model completeness, compatibility or identity verification.
 No full model loaded. Preflight swap free 5392 KiB and I/O full avg10 3.49%;
 full-model training remains HOLD.
+
+## Progress checkpoint — AF-PTE-005 (2026-12-20)
+Executed noisy underdetermined synthetic tournament on x1-370. Source commit
+a69b5783bf72821f34d1e53e7563b5ddcc97b83b; receipt
+receipts/AF-PTE-005.json (commit 2cd43e42e1b48f86df1f10a1504b097cb48d0544).
+Three seeds, four target families, 12 cases, 8 noisy training inputs per case,
+24 validation inputs, 64 test inputs and 64 shifted test inputs. Three learned
+methods each receive 120 train objective evaluations and five validation
+shortlist evaluations; gradient computations differ, so equal FLOPs is not
+claimed. Selection is validation-only; split hashes are recorded but not held
+by an independent custodian. Selected PTE 6, rank-one 4, hybrid 2; improved
+over identity in 12/12 test cases and 12/12 shifted test cases.
+Hybrid does not consistently dominate. Measured total 0.609 s, peak RSS
+19068 KiB. Mean fit seconds PTE .00906, rank-one .01744, hybrid .01428.
+No LLM training, runtime attach, deployment or autonomous dispatch.
+Preflight free swap 5008 KiB, available 48544860 KiB, full I/O PSI avg10 1.31%.
+Full model training HOLD. Read-only inventory observed Qwen4 BF16 config
+and shard names under NAS; completeness and model geometry remain unverified.
+
+## Next executable research assignment — AF-PTE-006
+Hermes coordinates a single bounded task with OpenCode: inspect safetensors
+metadata and inventory existing small BF16 checkpoints without loading tensors,
+fetching weights or executing model-provided Python. Pin checkpoint revision,
+tokenizer, tensor layout and license; record host-local inventory evidence.
+Prefer a small Qwen3-compatible BF16 model. If none exists, record HOLD and
+prepare a storage/compute admission request, not a silent download.
+Before real training, independently qualify placement via Herdr, including
+existing stop files, resident inference, memory/swap/PSI, capacity and lease.
+Use three seeds, fixed train/validation/test split digests, comparable measured
+compute budgets, identity/random/LoRA/PTE/hybrid, general retention and task
+accuracy. Model quality failures remain research evidence; no promotion.
+Magnitude should select via validation quality and measured cost, with
+identity as a fallback. Strata and SensorGraph consume receipts read-only until
+native ingestion and production promotion gates are separately verified.
