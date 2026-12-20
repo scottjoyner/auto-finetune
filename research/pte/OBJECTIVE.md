@@ -1,6 +1,6 @@
 # AF-PTE-001 — Fleet-local page-table adaptation
 
-Status: structural qualification and bounded native primitive PASS; fixture identity binding, synthetic learning and noisy adaptation tournament PASS; real model training and serving HOLD.
+Status: structural qualification and bounded native primitive PASS; fixture identity binding, synthetic learning and noisy adaptation tournament PASS; real checkpoint metadata and bounded real-weight remapping PASS; model training and serving HOLD.
 Upstream: https://github.com/alesha-pro/weird-silicon/tree/main/02-pte-tuning (MIT).
 Inspected upstream pte_module.py Git blob a5f3827c22262e28eb21f35c3172abd36618ff3f.
 This is a new research lane, not a change to production training admission.
@@ -161,3 +161,35 @@ accuracy. Model quality failures remain research evidence; no promotion.
 Magnitude should select via validation quality and measured cost, with
 identity as a fallback. Strata and SensorGraph consume receipts read-only until
 native ingestion and production promotion gates are separately verified.
+
+## Progress checkpoint — AF-PTE-006/007 (2026-12-20)
+Local inventory discovered RefinedToolCallV5-3b (Qwen2, BF16, 6,171,927,112
+bytes), K2-Horizon-3.7B, Agnes-3.0-Flash, and Qwen4-35B-A3B-BF16.
+The Qwen2 candidate has 36 gate tensors of shape [11008,2048], one 4096-byte
+row per page. All 434 header entries have contiguous, exact payload coverage;
+10/10 metadata controls passed. Header and tokenizer digests are recorded.
+Actual gate file offsets modulo 4096 are 584,1608,2632,3656; direct row
+remapping from the original safetensors file is not possible with this layout.
+AF-PTE-006 receipt: receipts/AF-PTE-006.json, commit 2c4c4912e72049dd88edb4f6ab7ea7b8a0708c01.
+AF-PTE-007: 64 KiB read-only slice of layer 12, sealed aligned memfd, three
+virtual views, 24/24 byte, scalar GEMV and isolation comparisons, exact restore.
+Median 27.863 us; p95 49.874 us. Original slice and source file stat unchanged;
+full checkpoint payload hash not verified. No zero-copy checkpoint loading,
+no training, no serving and no production dispatch. Source and receipt at
+commit c1337410cc8184ab86b631c89197b89c5f851d57.
+Qwen4 index names match 33/33 shard filenames; no payload completeness claim.
+Preflight free swap 5016 KiB, available 48837636 KiB, full I/O PSI avg10 1.84%.
+Qwen2 license file absent in inspected directory; provenance and revision
+must be independently established before real training or redistribution.
+
+## Next executable research assignment — AF-PTE-008
+Qualify an aligned backing format with streaming source identity verification
+and an immutable tensor manifest. First test bounded fixtures, including
+truncated files, mismatched offsets, stale manifests, write attempts, rollback
+and concurrent readers. Measure backing duplication cost and shared PSS.
+Do not materialize all 36 gate tensors (1,623,195,648 bytes) or hash the full
+checkpoint during resource HOLD. Then, on an admitted node with verified
+checkpoint provenance, qualify a single layer learned adapter using a small
+local corpus and untouched validation/test partitions. Compare base/random,
+PTE, LoRA and hybrid with actual CPU/GPU cost and independent quality evidence.
+No deployment, automatic retraining or Herdr lease inferred from these receipts.
