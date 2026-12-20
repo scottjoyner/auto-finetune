@@ -347,3 +347,34 @@ must not be repurposed by mislabeling nodes. If no admitted native build or
 appropriate executable exists, preserve HOLD and prepare the minimal Rust
 integration/test patch. Separately establish checkpoint provenance/license,
 full payload identity and placement for actual small-model training.
+
+## Progress checkpoint — AF-PTE-013 (2026-12-20)
+Fleet-local read-only projection of the pinned AF-PTE-011 registry and
+AF-PTE-012 selection/evaluation receipts: 34 nodes, 44 relationships, 12 fresh
+cases, 14/14 negative controls. Source 10849232714bc906fa5c1e41aa0df13044ba7638;
+receipt e7a4ca3934fefcb12aff1a76b86c1c8517252c31.
+Canonical projection SHA256
+07ab10d09bbb699a6a483adc631f2428ee91cf0149889d8e9568b62c1f2b596f.
+The native Rust harness dfda774758e59ac29a61574207f28a5bb1aaef56 targets
+SensorGraft JournalDatabase single-node/single-edge mutation API observed
+at checkout 646de304b7b2f808c7c8518d8f74b17e23aeef8a. Adds one exact-byte
+projection envelope node and four receipt links (planned 35 nodes/48 edges).
+Designed for temporary journals only, exact readback, prefix resume,
+idempotent duplicate handling, conflict rejection and provenance query.
+Not compiled or executed: no independent native build admission located.
+Cached Rust artifacts exist but source identity and admission are not
+established; no native graph writes, production writes or deployment.
+Preflight available 48444212 KiB, swap free 19416 KiB, full I/O PSI avg10
+1.43%. Full-model training remains HOLD.
+
+## Next assignment — AF-PTE-014
+Obtain independent bounded native build admission. In an isolated clean
+SensorGraft checkout, place native_journal_harness.rs under examples and
+generate the exact projection with native_journal_projection.py from the
+three pinned receipts. Compile offline against verified dependencies and
+execute only the disposable journal harness. Record actual revision counts,
+query and restart parity, rejected conflicts, elapsed time and peak RSS.
+If build admission is absent, retain HOLD. The historical checkout is dirty
+with unrelated untracked files; do not touch them. After native qualification,
+expose a read-only Magnitude/Strata consumer. Model training remains gated
+by license, provenance, payload identity and resource placement.
