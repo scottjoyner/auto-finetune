@@ -249,3 +249,40 @@ with content-addressed receipts and explicit HOLD on missing admission.
 Actual model training requires independently established checkpoint license,
 provenance, full identity, and Herdr resource admission. Do not publish model
 weights or private training traces. No autonomous dispatch or deployment.
+
+## Progress checkpoint — AF-PTE-010 (2026-12-20)
+Executed conditioned residual learning over AF-PTE-009's pinned real slice.
+Source 30e6b6f54e5316dce9d911f07e278db679d0fa33; receipt
+receipts/AF-PTE-010.json at 3f0b578c377667c0b11c38499d6192a6e302f52b.
+Train-only residual principal direction, dual ridge systems (four fixed
+regularization candidates), validation selection. Reconciled 9/9 previous
+cases and 27/27 split digests; base/random/PTE test and validation losses
+exactly match baseline; 36/36 native replay; 9/9 policy controls.
+Mean rank-one fit 57.904 -> 5.396 ms; hybrid residual-only fit 57.298 ->
+5.355 ms; rank-one target mean rank-one MSE .000807804 -> .000364002;
+hybrid target mean hybrid MSE .000598147 -> .000409831. Pure swap PTE
+remains exact; adding a fitted residual slightly worsens its near-zero loss.
+Validation-only postprocessing excludes random as a deployment candidate,
+requires >=5% relative and >=1e-8 absolute improvement, otherwise identity.
+Selected PTE 3, rank-one 1, hybrid 5; 9/9 selected test losses below base.
+These are retrospective comparisons on reused synthetic teacher splits,
+not a fresh independently sequestered benchmark; no generalization or
+equal-compute claim. Policy postprocessing uses validation metrics only,
+but occurs after fixture test scoring; a production selector must commit
+its decision before independent test access. Thresholds are experimental.
+No real LLM training or execution authority. Peak RSS 24336 KiB,
+elapsed 1.468 s; free swap 14596 KiB, full I/O PSI avg10 7.15%;
+full model training HOLD. No checkpoint payload custody change.
+
+## Next assignment — AF-PTE-011
+Implement a bounded read-only experiment registry and independent consumer.
+Pin receipt content and source revisions; distinguish observed, verified,
+HOLD, failed and unknown. Validate case uniqueness, scope, model and slice
+identity, adapter payload digest, split identity, metric finiteness and
+selection policy; reject duplicate/conflicting evidence and promotion of
+slice-only adapters. Output provenance-linked strategy recommendations for
+Magnitude/Strata/SensorGraph with executionPermission=false. Then independently
+qualify fresh evaluation seeds and commit candidate selection before final
+test release. Do not claim native graph ingestion or Herdr admission absent
+actual receipts. Real model training remains gated by license/provenance,
+full payload verification and fresh placement admission.
