@@ -314,3 +314,36 @@ test idempotency, readback, conflicting receipts and provenance retrieval.
 Do not claim independent custody if evaluator and trainer share trust.
 Full language model training remains gated by verified checkpoint identity,
 provenance/license and current independent Herdr placement authorization.
+
+## Progress checkpoint — AF-PTE-012 (2026-12-20)
+Executed fresh-seed selection and challenge evaluation on x1-370.
+Source 8bb909b739fee3b58cc98984953f5507f36e923d; selection receipt
+3876a9ae1720b65548d432da0ac8dadc584a12d6, remotely verified before
+final challenge generation in a separate process. Evidence
+receipts/AF-PTE-012.json at 2e0b883dfdb8c968f17682966cfd1f3461e86507.
+Three new seeds, four constructed teacher families, 12 cases, 1,152 final
+examples. Selected PTE 3, hybrid 6, identity 3. Nine improved, three unchanged,
+zero regressed; pure swap loss zero in all three cases. Complete selected
+candidate artifacts retained in local scratch, bundle SHA256
+33657b479c84da7226167b481e4e54d8b9fe46592d2b2bdd83132798b231b914.
+Only hashes and metrics published, not residual coefficient payloads.
+Initial selection attempt stopped before remote commitment due to a restrictive
+temporary path check; rerun accepted the actual Fleet Commander scratch path.
+No first-attempt final test generated. Challenge depends on selection commit;
+shared trainer/evaluator trust and constructed targets mean no independent
+custody, external evaluator or LLM generalization claim.
+Native SensorGraph candidate executable inspected; its hard-coded lifecycle
+schema is incompatible with this registry. Native ingestion not executed.
+Free swap 15140 KiB, available 48621696 KiB, full I/O PSI avg10 2.25%.
+Full model training HOLD. No production authorization.
+
+## Next assignment — AF-PTE-013
+Implement a purpose-built native SensorGraph journal adapter for the AF-PTE-011
+projection and AF-PTE-012 selection/evaluation receipts. Use only a bounded
+disposable namespace after independent resource admission; no production
+journal writes. Verify exact provenance readback, repeated receipt idempotency,
+conflicting content rejection and restart parity. Existing lifecycle executable
+must not be repurposed by mislabeling nodes. If no admitted native build or
+appropriate executable exists, preserve HOLD and prepare the minimal Rust
+integration/test patch. Separately establish checkpoint provenance/license,
+full payload identity and placement for actual small-model training.
