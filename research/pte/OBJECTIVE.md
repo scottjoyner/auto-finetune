@@ -286,3 +286,31 @@ qualify fresh evaluation seeds and commit candidate selection before final
 test release. Do not claim native graph ingestion or Herdr admission absent
 actual receipts. Real model training remains gated by license/provenance,
 full payload verification and fresh placement admission.
+
+## Progress checkpoint — AF-PTE-011 (2026-12-20)
+Executed independent read-only receipt consumer on x1-370, without importing
+trainers or reading model weights. Source d10257b63edd685c468b76d784921e0e5bffd197;
+receipt receipts/AF-PTE-011.json at 7628a55cab1953a837ece2b8b478938e4e785a60.
+Two fixed Git blob pins and source revisions verified; 18 case observations,
+27 split reconciliations, two positive and 28 negative controls. Deterministic
+20-node/19-edge projection, digest
+d23c3d82833e44ac033288e8d3977369789b0efac95dee3df10892c51b2529d7.
+Retains two prior non-improving cases and nine current improving cases.
+Research recommendations PTE 3, rank-one 1, hybrid 5. The PTE payload identity
+is not the selected residual/hybrid artifact identity; no selected composite
+adapter artifact is verified. Pins are not signatures or independent dataset
+custody. Graph projection only, no native graph ingestion, fresh model
+execution, Herdr lease, or production promotion. Free swap 15516 KiB,
+available memory 43301168 KiB, full I/O PSI avg10 1.58%; training HOLD.
+
+## Next assignment — AF-PTE-012
+Build a fresh evaluation protocol with train/validation selection separated
+from final test generation and release; pin the candidate artifact and
+selection receipt before evaluation. Use new deterministic seeds and an
+independent evaluator, preserve identity fallback, report all outcomes.
+Separately map the registry projection into the native SensorGraph journal
+in a bounded disposable namespace only after schema and resource admission;
+test idempotency, readback, conflicting receipts and provenance retrieval.
+Do not claim independent custody if evaluator and trainer share trust.
+Full language model training remains gated by verified checkpoint identity,
+provenance/license and current independent Herdr placement authorization.
