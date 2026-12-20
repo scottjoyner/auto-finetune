@@ -1,0 +1,31 @@
+{
+  "baseRestored": true,
+  "byteParity": 24,
+  "checkpointPayloadCopiedBytes": 65536,
+  "fullCheckpointHashVerified": false,
+  "gemvParity": 24,
+  "isolatedViewParity": 24,
+  "productionDispatchAuthorized": false,
+  "schema": "af-pte-real-slice-proof-v1",
+  "scope": "16 real BF16 rows, one tensor, single process",
+  "sealedAlignedBacking": true,
+  "sliceBytes": 65536,
+  "sliceSha256": "c6686fd3519be393433427e04b331e76efe230c98dc780cd5744d032c6b141cc",
+  "sourceFileStatUnchanged": true,
+  "sourceHeaderSha256": "8784f05c09273035f43f324ed77d8277cfce3166551bc0688a5d44bbb21938fa",
+  "sourceOffsetModulo4096": 584,
+  "sourceSliceUnchanged": true,
+  "switchMedianUs": 27.863,
+  "switchP95Us": 49.874,
+  "tensor": "model.layers.12.mlp.gate_proj.weight",
+  "trainingExecuted": false,
+  "zeroCopyCheckpointLoad": false,
+  "host": "x1-370",
+  "sourceCommit": "c85eb4a8c27d4ef2fd27b7aca11a0e42c4a7219f",
+  "resourcePreflight": {
+    "memAvailableKiB": 48837636,
+    "swapFreeKiB": 5016,
+    "ioFullAvg10": 1.84,
+    "training": "HOLD"
+  }
+}
