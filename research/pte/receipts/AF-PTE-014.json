@@ -1,0 +1,187 @@
+{
+  "admission": {
+    "buildLeaseVerified": false,
+    "documentedSessionReserveKiB": 2097152,
+    "executionPermission": false,
+    "reason": "free_swap_below_session_reserve",
+    "reserveDeficitKiB": 2065004,
+    "state": "HOLD",
+    "swapFreeKiB": 32148
+  },
+  "caseQueries": [
+    {
+      "artifactSha256": "71d90c72af11c0286ede8245b49e755ddc14df50372b46a74263c0f56813884f",
+      "caseId": "case:0c8a4ea8f1dba02d2f89c698096416a6daabb9f5f900d5920328644ca315eb0a",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "unchanged",
+      "relativeGain": null,
+      "seed": 827,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "identity",
+      "task": "identity"
+    },
+    {
+      "artifactSha256": "2d60dac55e6e6d21fe6c7b0159e08a2b4c05b51834948fe36d73ed95b7637615",
+      "caseId": "case:4be6dcb33f574cba491fff43c9c8b43f2373755b1ebac0843b42c7264550bc50",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "improved",
+      "relativeGain": 1,
+      "seed": 613,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "pte",
+      "task": "swap"
+    },
+    {
+      "artifactSha256": "e0b51f64a2c8352d4824d59b3a89d0f230c1af1c4c09952adfd8db4e3449dbef",
+      "caseId": "case:51f65699367098880de92678faf80e6ba0f465cfdf9218f34401baf49722e6c9",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "improved",
+      "relativeGain": 0.6237379922002644,
+      "seed": 827,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "hybrid",
+      "task": "hybrid"
+    },
+    {
+      "artifactSha256": "ba6d13646fe75f80b2454020d67de9e7ea8d495b59e1d4dae9d23892b3830110",
+      "caseId": "case:61e0d83768ba2637ec60a387c7d1ace1fa47b639c243f9d23981d95a9f9cf4bf",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "improved",
+      "relativeGain": 0.5269302260822862,
+      "seed": 1091,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "hybrid",
+      "task": "hybrid"
+    },
+    {
+      "artifactSha256": "6fc8ed0a4582fa1600f05685d96d2fed1bc07074cb5a580f897c2c54c01f944d",
+      "caseId": "case:85bd73cd18eb6235d51c8320e31a727815f98f0d113498737a18b49765f77511",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "improved",
+      "relativeGain": 0.5860752380752776,
+      "seed": 613,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "hybrid",
+      "task": "hybrid"
+    },
+    {
+      "artifactSha256": "b4d81c5c8bfc48c93b0d148f9421eff34cb25bdf774b702a46dfa108309dfa93",
+      "caseId": "case:950a39c82eb69bba542fc0bd423aa1c1043ca4be704bab77d955322c33db73fb",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "improved",
+      "relativeGain": 1,
+      "seed": 827,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "pte",
+      "task": "swap"
+    },
+    {
+      "artifactSha256": "27716941dfde38109fc60ac01878eeb476615452800a50c8f4036345e6f0ba95",
+      "caseId": "case:993bf04b988e296877101fbfb7eee28b19bcdf5406e7725d552eb1f806e14efe",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "improved",
+      "relativeGain": 1,
+      "seed": 1091,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "pte",
+      "task": "swap"
+    },
+    {
+      "artifactSha256": "2572ffbf6a3de75a4aa1f86a4622d6c99a52aab0a18947e80fb728ddbcf89127",
+      "caseId": "case:a644c00ff36caba277956b9fecb45a3ee96629aeda5f7ff6ddb0afb2490075d7",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "improved",
+      "relativeGain": 0.24477407046125702,
+      "seed": 1091,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "hybrid",
+      "task": "rank1"
+    },
+    {
+      "artifactSha256": "8da43267819867c70bbfcf5db5bf786e40486e26e0f64fded1fce83e33cf643f",
+      "caseId": "case:b9787ea3efe37461eb991b4cb01c4b35b59158ddefbe16f0b7c22042b4381a7d",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "improved",
+      "relativeGain": 0.1532707237852401,
+      "seed": 827,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "hybrid",
+      "task": "rank1"
+    },
+    {
+      "artifactSha256": "71d90c72af11c0286ede8245b49e755ddc14df50372b46a74263c0f56813884f",
+      "caseId": "case:c1b3d818e1a865177a5e87fe4a5b072c5de5f1a0c6300702ec6d2b494a69afae",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "unchanged",
+      "relativeGain": null,
+      "seed": 1091,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "identity",
+      "task": "identity"
+    },
+    {
+      "artifactSha256": "71d90c72af11c0286ede8245b49e755ddc14df50372b46a74263c0f56813884f",
+      "caseId": "case:e2f33e1b787fb1a530d1c54088cf0bb10596ef48d0ccb48caac8cbac61ce6ae5",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "unchanged",
+      "relativeGain": null,
+      "seed": 613,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "identity",
+      "task": "identity"
+    },
+    {
+      "artifactSha256": "a53cf188ccd15d258b89e4e0335b831c447e13349314e1bcd02284366e996800",
+      "caseId": "case:ea3c30e8f5a54fe14352266c52a63a7aebdea07b0145f2871fe229406e181f60",
+      "evaluationReceipt": "receipt:3edc1f206ddf160f7782041e792dc42737229971e2ba1fd1b556c7b1c2fab3f2",
+      "executionPermission": false,
+      "outcome": "improved",
+      "relativeGain": 0.48769236982362224,
+      "seed": 613,
+      "selectionReceipt": "receipt:f67eaf81c3911de151700ba34416542c5cb83a46844b3628f318df3d92c515f7",
+      "strategy": "hybrid",
+      "task": "rank1"
+    }
+  ],
+  "casesVerified": 12,
+  "executionPermission": false,
+  "nativeGraphIngestionVerified": false,
+  "negativeControls": 17,
+  "outcomes": {
+    "improved": 9,
+    "unchanged": 3
+  },
+  "productionDispatchAuthorized": false,
+  "projectionSha256": "07ab10d09bbb699a6a483adc631f2428ee91cf0149889d8e9568b62c1f2b596f",
+  "provenanceLinksVerified": 36,
+  "schema": "af-pte-014-readonly-consumer-v1",
+  "strategies": {
+    "hybrid": 6,
+    "identity": 3,
+    "pte": 3
+  },
+  "sourceCommit": "e6ee276f3db0ce968b117f01dd2bd1bec5cc2581",
+  "host": "x1-370",
+  "cachedTrackedSourceFilesMatched": 23,
+  "cachedTrackedSourceFilesCompared": 23,
+  "cachedSourceBytesCompared": 228531,
+  "cachedLibraryBuildIdentityVerified": false,
+  "nativeBuildExecuted": false,
+  "alternateHostWitness": "SSH configuration ownership/permissions rejected",
+  "resourcePreflight": {
+    "memAvailableKiB": 48392160,
+    "swapFreeKiB": 32148,
+    "ioFullAvg10": 2.36
+  }
+}
