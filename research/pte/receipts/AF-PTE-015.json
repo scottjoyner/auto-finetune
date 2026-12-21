@@ -1,0 +1,75 @@
+{
+  "admission": {
+    "executionPermission": false,
+    "reasons": [
+      "swap_reserve",
+      "io_pressure_review",
+      "weight_identity",
+      "independent_placement"
+    ],
+    "state": "HOLD"
+  },
+  "declaredUpstreamLicense": "Apache-2.0",
+  "freshTokenizerHashPerformed": false,
+  "fullWeightHashVerified": false,
+  "historicalTokenizerMatched": true,
+  "historicalTokenizerSha256": "b17e16899b7fab7e695509f84bac5f10ed12804f0a590e935941e5af7f092f7f",
+  "localConfigSha256": "fc8188c8ce8591ae2f53db2764db4ed9a46d44fa20bb89ccc12d31dbf4ff43e7",
+  "localLicenseFilePresent": false,
+  "localTransformersVersion": "5.14.1",
+  "nativeBuildExecuted": false,
+  "planningControls": 9,
+  "plans": {
+    "alternativeQwen3_0_6B": {
+      "alignedAllGateBytes": 176160768,
+      "alignedLayerBytes": 6291456,
+      "hidden": 1024,
+      "hybridPayloadBytes": 66080,
+      "intermediate": 3072,
+      "layers": 28,
+      "pagesPerLayer": 1536,
+      "ptePayloadBytes": 544,
+      "rank": 8,
+      "rankBf16PayloadBytes": 65536,
+      "rankParameters": 32768,
+      "rowsPerPage": 2,
+      "swaps": 64
+    },
+    "local3B": {
+      "alignedAllGateBytes": 1623195648,
+      "alignedLayerBytes": 45088768,
+      "hidden": 2048,
+      "hybridPayloadBytes": 209440,
+      "intermediate": 11008,
+      "layers": 36,
+      "pagesPerLayer": 11008,
+      "ptePayloadBytes": 544,
+      "rank": 8,
+      "rankBf16PayloadBytes": 208896,
+      "rankParameters": 104448,
+      "rowsPerPage": 1,
+      "swaps": 64
+    }
+  },
+  "productionDispatchAuthorized": false,
+  "schema": "af-pte-015-planning-v1",
+  "trainingExecuted": false,
+  "upstream": "RefinedNeuro/RefinedToolCallV5-3b",
+  "upstreamConfigByteIdentityVerified": false,
+  "upstreamRevision": "9700aa2067ce6e0e688e5547075033ac72d88c31",
+  "upstreamWeightSha256": "1e64a0fc8121c4aa9d2110318280ecad3916513c6a64f8035b8a64ba65911a52",
+  "weightFileBytes": 6171927112,
+  "weightSizeMatched": true,
+  "sourceCommit": "2f4c97bfa8fe7328dd1e99e5b9a1385fe083a102",
+  "host": "x1-370",
+  "resourcePreflight": {
+    "memAvailableKiB": 47160252,
+    "swapFreeKiB": 37756,
+    "ioFullAvg10": 6.03
+  },
+  "publicSources": [
+    "https://huggingface.co/RefinedNeuro/RefinedToolCallV5-3b/raw/9700aa2067ce6e0e688e5547075033ac72d88c31/model.safetensors",
+    "https://huggingface.co/RefinedNeuro/RefinedToolCallV5-3b/blob/9700aa2067ce6e0e688e5547075033ac72d88c31/tokenizer.json",
+    "https://huggingface.co/Qwen/Qwen3-0.6B/blob/167b8104f88905a951069f5f95f9776908da5f68/config.json"
+  ]
+}
