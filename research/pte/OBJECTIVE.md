@@ -407,3 +407,41 @@ projection. Independently validate cached artifact provenance if reused.
 While native build is held, advance read-only checkpoint provenance and
 license discovery and prepare a cost-bounded local model training plan.
 No actual training without full model identity and independent admission.
+
+## Progress checkpoint — AF-PTE-015 (2026-12-20)
+Located upstream RefinedNeuro/RefinedToolCallV5-3b revision
+9700aa2067ce6e0e688e5547075033ac72d88c31; model card declares Apache-2.0.
+Published LFS weight pointer size 6171927112 bytes matches current NAS stat
+and AF-PTE-006. Expected weight SHA256
+1e64a0fc8121c4aa9d2110318280ecad3916513c6a64f8035b8a64ba65911a52.
+Published tokenizer SHA256 matches historical AF-PTE-006 measurement
+b17e16899b7fab7e695509f84bac5f10ed12804f0a590e935941e5af7f092f7f;
+not freshly rehashed. Local config matches AF-PTE-006 digest but reports
+Transformers 5.14.1; upstream config page reports 5.7.0. Config byte identity
+and local license text are unresolved. Do not assert complete provenance.
+Executed read-only planner on x1-370, nine controls; source
+2f4c97bfa8fe7328dd1e99e5b9a1385fe083a102; evidence
+receipts/AF-PTE-015.json at 59b99b8af1cf99433257cdf9d2987d73f3698bb4.
+Single 3B gate layer alignment 45088768 bytes; rank-eight BF16 factors
+208896 bytes; 64 disjoint swap payload 544 bytes excluding manifest.
+Alternative public Qwen3-0.6B config (revision
+167b8104f88905a951069f5f95f9776908da5f68) 1024x3072 gate geometry,
+two rows/page; 6291456 bytes per layer, rank-eight factors 65536 bytes.
+Alternative not located locally or downloaded. Payload sizes are estimates,
+not quality parity or peak training memory. Proposed first trial one gate
+layer, sequence <=256, microbatch 1, <=32 optimizer steps per candidate
+per seed, three seeds; measure peak memory, time, NLL and tool-call exact
+match, and independently validate retention. No claim that these fit.
+Observed 37756 KiB free swap, full I/O PSI 6.03%, 47160252 KiB available
+RAM. Weight hash, config/license reconciliation, independent placement and
+native build remain HOLD; no model load or full-weight scan performed.
+
+## Next assignment — AF-PTE-016
+Prepare a resumable bounded verification design for the published weight
+identity, with final standard SHA256 of the entire file on a separately
+admitted node. Chunk digests alone do not prove the published SHA256.
+Obtain exact upstream config/tokenizer/license metadata and explain local
+config changes without replacing originals. Determine existing trainer
+integration for one-layer PTE/LoRA with fixed local evaluation budgets.
+Keep native journal build and training on HOLD until independent placement
+and provenance qualify; do not launch competing inference workloads.
