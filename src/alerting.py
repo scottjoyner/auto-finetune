@@ -9,11 +9,11 @@ import json
 import os
 import time
 import urllib.request
+import uuid
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from src.config import Config, load
-from src.locking import atomic_write_json
 
 
 @dataclass
@@ -45,7 +45,22 @@ class AlertManager:
                         line = line.strip()
                         if line:
                             data = json.loads(line)
-                            self.alerts.append(Alert(**data))
+                            alert = Alert(**data)
+                            # Only fold an acknowledgement into an unambiguous
+                            # matching event; preserve distinct legacy collisions.
+                            matches = [
+                                a for a in self.alerts
+                                if a.alert_id == alert.alert_id
+                                and a.timestamp == alert.timestamp
+                                and a.level == alert.level
+                                and a.source == alert.source
+                                and a.message == alert.message
+                                and a.metadata == alert.metadata
+                            ]
+                            if alert.acknowledged and len(matches) == 1:
+                                matches[0].acknowledged = True
+                            else:
+                                self.alerts.append(alert)
             except Exception:
                 pass
 
@@ -57,7 +72,7 @@ class AlertManager:
     def fire(self, level: str, source: str, message: str,
              metadata: dict | None = None) -> str:
         """Fire a new alert."""
-        alert_id = f"alert-{int(time.time() * 1000)}"
+        alert_id = f"alert-{uuid.uuid4().hex}"
         alert = Alert(
             alert_id=alert_id,
             level=level,
@@ -122,12 +137,14 @@ class AlertManager:
         return [a for a in self.alerts if not a.acknowledged]
 
     def acknowledge(self, alert_id: str) -> bool:
-        for a in self.alerts:
-            if a.alert_id == alert_id:
-                a.acknowledged = True
-                self._save_alert(a)
-                return True
-        return False
+        matches = [a for a in self.alerts if a.alert_id == alert_id]
+        if len(matches) != 1:
+            return False
+        alert = matches[0]
+        if not alert.acknowledged:
+            alert.acknowledged = True
+            self._save_alert(alert)
+        return True
 
     def summary(self) -> dict:
         return {
