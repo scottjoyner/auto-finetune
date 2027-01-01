@@ -197,6 +197,31 @@ def parse_pythonic_tool_calls(text: str) -> list[dict]:
     return out
 
 
+_XML_FUNCTION_RE = re.compile(
+    r"<function\s*=\s*([A-Za-z0-9_.\-]+)\s*>(.*?)</function\s*>", re.S)
+_XML_PARAMETER_RE = re.compile(
+    r"<parameter\s*=\s*([A-Za-z0-9_.\-]+)\s*>(.*?)</parameter\s*>", re.S)
+
+
+def parse_xml_tool_calls(text: str) -> list[dict]:
+    """Extract XML-style tool calls (harbor/opencode adapter dialect).
+
+    Returns bench-shaped [{"name": str, "args": dict | None}, ...]. A
+    function block whose parameters cannot be recovered yields args=None
+    so the caller's correction loop can engage.
+    """
+    out: list[dict] = []
+    for m in _XML_FUNCTION_RE.finditer(text):
+        body = m.group(2)
+        args: dict[str, str] = {}
+        got_any = False
+        for pm in _XML_PARAMETER_RE.finditer(body):
+            args[pm.group(1)] = pm.group(2).strip()
+            got_any = True
+        out.append({"name": m.group(1), "args": args if got_any else None})
+    return out
+
+
 def _is_wrapped_tool_result(content: Any) -> bool:
     if not isinstance(content, str):
         return False
@@ -359,7 +384,12 @@ class LFM25Driver(ModelDriver):
         return text
 
     def parse_tool_calls(self, text: str) -> list[dict]:  # noqa: D102
-        return parse_pythonic_tool_calls(text)
+        calls = parse_pythonic_tool_calls(text)
+        if not calls and "<function" in text:
+            # The harbor/opencode adapters emit XML-style calls; the pythonic
+            # parser only knows the LFM2.5 dialect.
+            calls = parse_xml_tool_calls(text)
+        return calls
 
     @staticmethod
     def wrap_result(result: str) -> str:
