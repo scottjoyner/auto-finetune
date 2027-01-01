@@ -97,3 +97,27 @@ def test_stdio_exchange_roundtrip():
     responses = [json.loads(l) for l in out.getvalue().splitlines() if l]
     assert len(responses) == 1
     assert responses[0]["id"] == 7
+
+
+def test_build_driver_lfm25_forwards_lora():
+    """lfm25 factory must forward per-request lora to the driver.
+
+    Regression: lora was declared in driver_arg_names and reached
+    _build_driver via kwargs, but the lfm25 branch dropped it on the
+    floor, so per-request adapter selection was a silent no-op.
+    """
+    from src import subagent_harness as SH
+    d = SH._build_driver("lfm25", base_url="http://x:1", model="m",
+                         lora=[{"id": 1, "scale": 1.0}])
+    assert d.lora == [{"id": 1, "scale": 1.0}]
+    # absent lora stays None (server default applies)
+    d2 = SH._build_driver("lfm25", base_url="http://x:1", model="m")
+    assert d2.lora is None
+
+
+def test_resolve_driver_lfm25_lora_end_to_end():
+    """resolve_driver -> factory chain must carry lora through."""
+    from src import subagent_harness as SH
+    ctx = SH.make_default_context("lfm25", base_url="http://x:1", model="m")
+    drv = ctx.resolve_driver({"lora": [{"id": 2, "scale": 0.5}]})
+    assert drv.lora == [{"id": 2, "scale": 0.5}]

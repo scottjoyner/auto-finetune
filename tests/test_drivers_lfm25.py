@@ -92,3 +92,47 @@ class TestDriverPlumbing:
     def test_registration(self):
         from src.bench import RUNNERS
         assert "lfm25" in RUNNERS
+
+
+class TestLoraBody:
+    def test_lora_included_when_set(self, monkeypatch):
+        import json as _json
+        from src import drivers_lfm25 as D
+        d = D.LFM25Driver(base_url="http://x:1", model="m",
+                          lora=[{"id": 1, "scale": 1.0}])
+        captured = {}
+
+        class _Resp:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self):
+                return _json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode()
+
+        def _urlopen(req, timeout=None):
+            captured["body"] = _json.loads(req.data)
+            return _Resp()
+
+        monkeypatch.setattr(D.urllib.request, "urlopen", _urlopen)
+        out = d._chat([{"role": "user", "content": "hi"}], 8)
+        assert out == "ok"
+        assert captured["body"]["lora"] == [{"id": 1, "scale": 1.0}]
+
+    def test_lora_absent_when_none(self, monkeypatch):
+        import json as _json
+        from src import drivers_lfm25 as D
+        d = D.LFM25Driver(base_url="http://x:1", model="m")
+        captured = {}
+
+        class _Resp:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self):
+                return _json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode()
+
+        def _urlopen(req, timeout=None):
+            captured["body"] = _json.loads(req.data)
+            return _Resp()
+
+        monkeypatch.setattr(D.urllib.request, "urlopen", _urlopen)
+        d._chat([{"role": "user", "content": "hi"}], 8)
+        assert "lora" not in captured["body"]

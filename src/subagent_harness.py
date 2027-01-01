@@ -481,7 +481,8 @@ def _build_driver(kind: str, **kwargs: Any) -> ModelDriver:
             base_url=kwargs.pop("base_url", None) or "http://127.0.0.1:8095",
             model=kwargs.pop("model", None) or "lfm2.5-1.2b-instruct",
             api_key=kwargs.pop("api_key", ""),
-            temperature=float(kwargs.pop("temperature", 0.2)))
+            temperature=float(kwargs.pop("temperature", 0.2)),
+            lora=kwargs.pop("lora", None))
     if kind == "api-tools":
         from src.drivers_api_tools import ApiToolsDriver
         base_url = kwargs.pop("base_url", None)
