@@ -107,6 +107,8 @@ class HarnessProfile:
     driver_arg_names: tuple[str, ...] = ()
     direct_tools: tuple[str, ...] = ()
     transcript_tail: int = 0
+    transcript_max_chars: int = 300
+    transcript_multiline: bool = False
     task_id: str = "subagent-task"
     allow_driver_override: bool = True
 
@@ -172,12 +174,19 @@ LFM25_PROFILE = HarnessProfile(
     input_schema=_task_schema(
         "Run an LFM2.5 task.",
         {"base_url": {"type": "string"}, "model": {"type": "string"},
-         "api_key": {"type": "string"}, "temperature": {"type": "number"}},
+         "api_key": {"type": "string"}, "temperature": {"type": "number"},
+         "lora": {"type": "array",
+                  "description": ('Per-request LoRA adapters for endpoints '
+                                  'supporting hot-swap, e.g. [{"id": 1, '
+                                  '"scale": 1.0}]. Adapters not listed are '
+                                  'zeroed for this task.')}},
         ["prompt"]),
     default_model="lfm2.5-1.2b-instruct",
     default_runner="lfm25",
-    driver_arg_names=("base_url", "model", "api_key", "temperature"),
+    driver_arg_names=("base_url", "model", "api_key", "temperature", "lora"),
     transcript_tail=6,
+    transcript_max_chars=4000,
+    transcript_multiline=True,
 )
 
 API_TOOLS_PROFILE = HarnessProfile(
@@ -387,7 +396,9 @@ def format_task_result(result: TaskResult, ctx: HarnessContext) -> str:
         body = ""
         if isinstance(entry, dict):
             body = str(entry.get("content") or entry.get("detail") or "")
-        text = body[:300].replace("\n", " ")
+        text = body[:ctx.profile.transcript_max_chars]
+        if not ctx.profile.transcript_multiline:
+            text = text.replace("\n", " ")
         lines.append(f"[{role}] {text}")
     return "\n".join(lines)
 

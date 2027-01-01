@@ -217,13 +217,18 @@ class LFM25Driver(ModelDriver):
     def __init__(self, base_url: str = "http://127.0.0.1:8095",
                  model: str = "lfm2.5-1.2b-instruct",
                  api_key: str = "", temperature: float = 0.2,
-                 advertise_tools: bool = True, num_ctx: int = 8192):
+                 advertise_tools: bool = True, num_ctx: int = 8192,
+                 lora: list[dict] | None = None):
         self.base_url = base_url.rstrip("/")
         self.model = model
         self.api_key = api_key
         self.temperature = temperature
         self.advertise_tools = advertise_tools
         self.num_ctx = num_ctx
+        # Per-request LoRA hot-swap (llama.cpp server): list of
+        # {"id": int, "scale": float}. Adapters not listed are zeroed by the
+        # server for this request. None = server default (field omitted).
+        self.lora = lora
 
     # ── wire protocol ────────────────────────────────────────────────────
     def _chat(self, messages: list[dict], max_tokens: int) -> str:
@@ -233,6 +238,8 @@ class LFM25Driver(ModelDriver):
                 # halt right after a pythonic call or turn end — otherwise the
                 # model keeps generating and hallucinates the tool_result too
                 "stop": ["<|tool_call_end|>", "<|im_end|>"]}
+        if self.lora:
+            body["lora"] = self.lora
         headers = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
@@ -362,10 +369,15 @@ class LFM25Driver(ModelDriver):
 
 
 def _make_lfm25(runner: str = "lfm25", **kw) -> LFM25Driver:
+    lora = kw.get("lora")
+    if lora is not None and not (isinstance(lora, list) and
+                                 all(isinstance(x, dict) for x in lora)):
+        raise ValueError("lora must be a list of {id, scale} objects")
     return LFM25Driver(base_url=kw.get("base_url", "http://127.0.0.1:8095"),
                        model=kw.get("model", "lfm2.5-1.2b-instruct"),
                        api_key=kw.get("api_key", ""),
-                       temperature=float(kw.get("temperature", 0.2)))
+                       temperature=float(kw.get("temperature", 0.2)),
+                       lora=lora)
 
 
 register_runner("lfm25", _make_lfm25)
